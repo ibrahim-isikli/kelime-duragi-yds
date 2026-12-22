@@ -1560,12 +1560,25 @@ function showDrawer(ms){const d=document.getElementById('exdrawer');if(!d||!CS.e
   let id=0,t0=0;const evs=['touchstart','wheel','keydown'],stop=()=>{cancelAnimationFrame(id);evs.forEach(e=>removeEventListener(e,stop));shStop=null};shStop=stop;
   evs.forEach(e=>addEventListener(e,stop,{passive:true}));
   const step=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/(ms+60)),k=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;window.scrollTo(0,y0+by*k);if(p<1)id=requestAnimationFrame(step);else stop()};id=requestAnimationFrame(step)}
+/* closing: the panel folds up and the page glides back to where it was before opening, on one clock. Left alone, the page would
+   snap back as soon as it got shorter. A touch keeps the page where the finger is; the panel still finishes closing */
+let foldStop=null;
+function foldDrawer(ms){const d=document.getElementById('exdrawer'),inn=d.querySelector('.drawer-in');if(reducedMotion())return;
+  const y0=window.scrollY,h=d.getBoundingClientRect().height,room=document.documentElement.scrollHeight-h-window.innerHeight,to=Math.max(0,Math.min(y0,CS.drawerY==null?y0:CS.drawerY,room));
+  const r0=Math.min(1,h/(inn.getBoundingClientRect().height||1));let id=0,t0=0,follow=true;const evs=['touchstart','wheel','keydown'],free=()=>{follow=false};
+  const stop=()=>{cancelAnimationFrame(id);evs.forEach(e=>removeEventListener(e,free));d.style.transition=d.style.gridTemplateRows=inn.style.transition='';document.body.style.minHeight='';foldStop=null};foldStop=stop;
+  evs.forEach(e=>addEventListener(e,free,{passive:true}));
+  document.body.style.minHeight=document.body.offsetHeight+'px'; /* keep the page tall until the glide is over */
+  d.style.transition='none';d.style.gridTemplateRows=r0+'fr';inn.style.transition=`transform ${ms}ms cubic-bezier(.45,0,.55,1),opacity ${ms*.8}ms ease-in`;
+  const step=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/ms),k=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;if(!d.isConnected){stop();return}
+    d.style.gridTemplateRows=r0*(1-k)+'fr';if(follow)window.scrollTo(0,y0+(to-y0)*k);if(p<1)id=requestAnimationFrame(step);else stop()};id=requestAnimationFrame(step)}
 function setDrawer(open){
+  if(shStop)shStop();if(foldStop)foldStop();
   const d=document.getElementById('exdrawer'),w=document.getElementById('cwrap');if(!d)return;CS.ex=open;
   d.classList.toggle('open',open);w&&w.classList.toggle('ex-on',open);
   const inn=d.querySelector('.drawer-in');if(open)inn.removeAttribute('inert');else inn.setAttribute('inert','');
   document.querySelectorAll('#cwrap .helpq').forEach(h=>{h.setAttribute('aria-expanded',open);h.classList.toggle('on',open)});
-  if(open)showDrawer(380);
+  if(open){CS.drawerY=window.scrollY;showDrawer(380)}else foldDrawer(620);
 }
 /* bottom sheet for word details (unused) */
 let sheetOpener=null;
