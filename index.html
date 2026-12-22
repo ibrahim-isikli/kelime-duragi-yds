@@ -188,27 +188,36 @@ button.streak{border:0;color:inherit;min-height:40px;cursor:pointer}
 @media (max-width:400px){.top-in{gap:6px}.streak{padding-inline:10px}.brand b{font-size:17px}}
 @media (max-width:350px){.brand-logo{display:none}}
 .mode .i-sun,.mode.dark .i-moon{display:none}.mode.dark .i-sun{display:block}
-.set-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 16px;min-height:60px;border:0;border-radius:16px;background:var(--sunk);transition:background-color var(--t-press) ease-out}
-.set-row:active{background:var(--line)}
-.set-row b{display:block;font-size:16px;color:var(--bad)}
-.set-row small{display:block;font-size:13px;color:var(--muted)}
-.set-row i{font-style:normal;font-size:22px;color:var(--muted)}
-.set-confirm{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 10px 10px 16px;min-height:60px;border-radius:16px;background:var(--bad-soft)}
-.set-confirm p{margin:0;font-weight:700;font-size:15px;color:var(--ink)}
-.set-confirm div{display:flex;gap:6px}
 .pill{min-height:40px;padding:0 14px;border:0;border-radius:99px;font-weight:700;font-size:14px;background:var(--surface);color:var(--ink)}
 .pill.danger{background:var(--bad);color:var(--on-bad)}
-.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 4px}
-#setsheet{max-height:min(90vh,760px)}
-.fs-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px!important}
-.fs-opt small{font-size:12px;font-weight:700}
+/* settings: one compact row per setting, name on the left, control on the right */
+#setsheet{max-width:440px;max-height:min(90vh,760px)}
+#setsheet .sheet-grab{height:20px}
+#setsheet .sheet-head{align-items:center;padding-bottom:4px}
+#setsheet .sheet-ttl h2{font-size:22px;margin:0}
+#setsheet .sheet-body{padding:0}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;border-top:1px solid var(--line)}
+.st-row:first-child{border-top:0}
+.st-n{min-width:0;font-weight:700;font-size:16px;line-height:1.2}
+.st-n small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)}
+.st-n small.bad{color:var(--bad);font-weight:700}
+.st-c{display:flex;align-items:center;gap:6px;flex:none}
+.sw{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent}
+.sw i{width:26px;height:26px;border-radius:50%;transition:transform var(--t-press) ease-out}
+.sw[aria-pressed="true"] i{outline:3px solid var(--ink);outline-offset:3px}
+.st-seg{display:flex;gap:2px;padding:2px;border-radius:14px;background:var(--sunk)}
+.st-seg button{width:48px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-family:var(--f-word);font-weight:600;line-height:1}
+.st-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 6px rgba(40,20,90,.12)}
+.st-b{min-height:44px;padding:0 13px;border:0;border-radius:14px;background:var(--sunk);color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}
+.st-b[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+.st-b.bad{color:var(--bad)}
+.st-b.danger{background:var(--bad);color:var(--on-bad)}
+.st-x{padding:0 0 12px}
+.st-x .bk-row{margin:0}
+@media (max-width:350px){.st-b{padding:0 9px}.st-row{gap:6px}}
+@media (max-height:420px){.st-row{min-height:52px}}
 :root[data-fs="s"] #view{zoom:.9}
 :root[data-fs="l"] #view{zoom:1.15}
-.sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border:0;border-radius:14px;background:transparent;min-height:72px}
-.sw i{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);transition:transform var(--t-press) ease-out}
-.sw span{font-size:13px;font-weight:700;color:var(--muted)}
-.sw[aria-pressed="true"] i{transform:scale(1.08);outline:3px solid var(--ink);outline-offset:3px}
-.sw[aria-pressed="true"] span{color:var(--ink)}
 /* accent palettes */
 :root[data-accent="blue"]{--bg:#F3F7FF;--surface:#FFFFFF;--sunk:#E7EEFB;--line:#D3DEF3;--edge:#B7C9EE;--accent:#2563EB;--on-accent:#FFFFFF;--accent-soft:#DCE7FD;--accent-ink:#1D4ED8;--hero:#1E3A8A}
 :root[data-accent="slate"]{--bg:#F1F3F5;--surface:#FFFFFF;--sunk:#E4E8EC;--line:#D2D8DE;--edge:#B5BEC8;--ink:#1E293B;--muted:#55606E;--accent:#475569;--on-accent:#FFFFFF;--accent-soft:#E2E8F0;--accent-ink:#334155;--hero:#334155;--on-hero:#F1F5F9;--sh-clay:6px 8px 18px rgba(15,23,42,.10), inset -3px -4px 8px rgba(15,23,42,.05), inset 3px 3px 6px rgba(255,255,255,.9);--sh-press:2px 3px 8px rgba(15,23,42,.08), inset -2px -2px 6px rgba(15,23,42,.06), inset 2px 2px 4px rgba(255,255,255,.8)}
@@ -780,7 +789,6 @@ button.streak{min-height:44px}
 .bk-lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
 .bk-ta{width:100%;box-sizing:border-box;font:13px/1.4 var(--f-mono,monospace);padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);resize:vertical;margin-bottom:10px}
 .bk-err{margin:0 0 10px;color:var(--bad);font-weight:700;font-size:14px}
-.set-row.plain b{color:var(--ink)}
 .ltoast.msg span{font-size:15px;font-weight:700}
 .crash h2{margin:0 0 6px}.crash p{margin:0 0 14px}
 .crash-btns{display:grid;gap:10px;margin-bottom:12px}
@@ -1343,7 +1351,7 @@ document.addEventListener('click',e=>{
     case 'goalpick':setGoalPick(!goalOpen);break;
     case 'bkdown':downloadBackup();break;
     case 'bkcopy':copyBackup();break;
-    case 'bkopen':BK.open=true;BK.code='';renderSettings();{const t=document.getElementById('bktxt');t&&t.focus()}break;
+    case 'bkopen':if(BK.open)resetBK();else{BK.open=true;BK.code=''}renderSettings();{const t=document.getElementById('bktxt');t&&t.focus()}break;
     case 'bkrestore':{const [o,err]=parseBackup(BK.text);BK.err=err;BK.parsed=o;BK.confirm=!!o;renderSettings();break}
     case 'bkno':BK.confirm=false;BK.parsed=null;renderSettings();break;
     case 'bkyes':{const o=BK.parsed;resetBK();if(o){applyBackup(o);renderSettings();toastMsg('Yedek geri yüklendi.')}break}
@@ -1497,19 +1505,18 @@ function applyTheme(){const r=document.documentElement;r.setAttribute('data-fs',
   syncModeBtn();
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',getComputedStyle(r).getPropertyValue('--hero').trim()||'#4C1D95');}
 function renderSettings(){
-  document.getElementById('setbody').innerHTML=`<section class="sb-sec"><h3 class="sb-h">Tema rengi</h3><div class="swatches" role="group" aria-label="Tema rengi">${ACCENTS.map(([k,l,c])=>`<button class="sw" data-act="accent" data-v="${k}" aria-pressed="${(S.accent||'purple')===k}"><i style="background:${c}"></i><span>${l}</span></button>`).join('')}</div></section>
-  <section class="sb-sec"><h3 class="sb-h">Yazı boyutu</h3><div class="qseg" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Yazı boyutu">${FSIZES.map(([k,l,px])=>`<button data-act="fsize" data-v="${k}" aria-pressed="${(S.fs||'m')===k}" class="fs-opt"><span style="font-family:var(--f-word);font-size:${px}px;line-height:1">Aa</span><small>${l}</small></button>`).join('')}</div></section>
-  <section class="sb-sec"><h3 class="sb-h">Yedek</h3>
-    <p class="bk-st ${STORE.ok?'':'bad'}">${!STORE.ok?'Kayıt yapılamıyor: bu cihaz veri saklamaya izin vermiyor. Uygulamayı kapatınca ilerlemen silinir.':STORE.persist?'İlerlemen bu cihazda saklanıyor. Telefon değiştirmeden ya da uygulamayı silmeden önce yedek al.':'İlerlemen bu cihazda saklanıyor. Telefon değiştirmeden ya da uygulamayı silmeden önce yedek al.'}</p>
-    <div class="bk-row"><button class="pill bk" data-act="bkdown">Yedeği indir</button><button class="pill bk" data-act="bkcopy">Kodu kopyala</button></div>
-    ${BK.code?`<label class="bk-lbl" for="bkcode">Yedek kodu (seçip kopyala)</label><textarea id="bkcode" class="bk-ta" rows="3" readonly>${esc(BK.code)}</textarea>`:''}
-    ${BK.open?`<div class="bk-in"><label class="bk-lbl" for="bktxt">Yedek kodunu yapıştır ya da dosya seç</label><textarea id="bktxt" class="bk-ta" rows="3" spellcheck="false" autocomplete="off">${esc(BK.text)}</textarea>
-      <div class="bk-row"><label class="pill bk bk-file">Dosya seç<input type="file" id="bkfile" accept=".json,application/json,text/plain"></label><button class="pill bk acc" data-act="bkrestore">Geri yükle</button></div>
-      ${BK.err?`<p class="bk-err" role="alert">${esc(BK.err)}</p>`:''}
-      ${BK.confirm?`<div class="set-confirm" role="alertdialog" aria-label="Geri yükleme onayı"><p>Mevcut ilerlemenin yerine geçsin mi?</p><div><button class="pill" data-act="bkno">Vazgeç</button><button class="pill danger" data-act="bkyes">Geri yükle</button></div></div>`:''}</div>`
-      :`<button class="set-row plain" data-act="bkopen"><span><b>Yedekten geri yükle</b><small>Başka bir cihazdan aktar</small></span><i aria-hidden="true">›</i></button>`}
-  </section>
-  <section class="sb-sec"><h3 class="sb-h">İlerleme</h3>${confirmReset?`<div class="set-confirm" role="alertdialog" aria-label="Sıfırlama onayı"><p>Tüm ilerleme silinsin mi?</p><div><button class="pill" data-act="resetno">Vazgeç</button><button class="pill danger" data-act="resetyes">Sıfırla</button></div></div>`:`<button class="set-row" data-act="reset"><span><b>İlerlemeyi sıfırla</b><small>Öğrenilenler, yanlışlar ve seri silinir</small></span><i aria-hidden="true">›</i></button>`}</section>`;
+  const row=(name,brief,ctl)=>`<div class="st-row"><div class="st-n">${name}${brief}</div><div class="st-c">${ctl}</div></div>`;
+  document.getElementById('setbody').innerHTML=
+  row('Renk','',ACCENTS.map(([k,l,c])=>`<button class="sw" data-act="accent" data-v="${k}" aria-label="${l}" title="${l}" aria-pressed="${(S.accent||'purple')===k}"><i style="background:${c}"></i></button>`).join(''))+
+  row('Yazı','',`<div class="st-seg" role="group" aria-label="Yazı boyutu">${FSIZES.map(([k,l,px])=>`<button data-act="fsize" data-v="${k}" aria-label="${l}" title="${l}" aria-pressed="${(S.fs||'m')===k}" style="font-size:${px}px">A</button>`).join('')}</div>`)+
+  row('Yedek',STORE.ok?'<small>Cihazda saklı</small>':'<small class="bad">Kayıt kapalı</small>',`<button class="st-b" data-act="bkdown">İndir</button><button class="st-b" data-act="bkcopy">Kopyala</button><button class="st-b" data-act="bkopen" aria-expanded="${BK.open}">Yükle</button>`)+
+  (BK.code?`<div class="st-x"><label class="bk-lbl" for="bkcode">Yedek kodu</label><textarea id="bkcode" class="bk-ta" rows="2" readonly style="margin:0">${esc(BK.code)}</textarea></div>`:'')+
+  (BK.open?`<div class="st-x"><textarea id="bktxt" class="bk-ta" rows="2" aria-label="Yedek kodu" placeholder="Yedek kodunu yapıştır" spellcheck="false" autocomplete="off">${esc(BK.text)}</textarea>
+    ${BK.err?`<p class="bk-err" role="alert">${esc(BK.err)}</p>`:''}
+    ${BK.confirm?`<div class="st-row" style="border:0;min-height:0" role="alertdialog" aria-label="Geri yükleme onayı"><div class="st-n">Yerine geçsin mi?</div><div class="st-c"><button class="st-b" data-act="bkno">Vazgeç</button><button class="st-b danger" data-act="bkyes">Yükle</button></div></div>`
+    :`<div class="bk-row"><label class="pill bk bk-file">Dosya seç<input type="file" id="bkfile" accept=".json,application/json,text/plain"></label><button class="pill bk acc" data-act="bkrestore">Geri yükle</button></div>`}</div>`:'')+
+  (confirmReset?`<div class="st-row" role="alertdialog" aria-label="Sıfırlama onayı"><div class="st-n">Silinsin mi?<small>Favoriler kalır</small></div><div class="st-c"><button class="st-b danger" data-act="resetyes">Sıfırla</button><button class="st-b" data-act="resetno">Vazgeç</button></div></div>`
+  :row('İlerleme','<small>Favoriler kalır</small>','<button class="st-b bad" data-act="reset">Sıfırla</button>'));
 }
 /* backup & restore */
 const BK={open:false,text:'',err:'',confirm:false,code:'',parsed:null};
