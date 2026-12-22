@@ -476,6 +476,13 @@ span.chip{cursor:default;min-height:36px;font-weight:400}
 .extab small{font-family:var(--f-mono);font-size:12px;padding:1px 6px;border-radius:99px;background:var(--sunk)}
 .extab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
 .extab[aria-selected="true"] small{background:color-mix(in srgb,var(--on-accent) 20%,transparent)}
+.extabs{position:relative}
+.ex-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;border-radius:9px;background:var(--accent);transition:transform .56s cubic-bezier(.4,0,.2,1),width .56s cubic-bezier(.4,0,.2,1)}
+.extab{position:relative;z-index:1;transition:color .36s ease}
+.has-ind .extab[aria-selected="true"]{background:transparent}
+.drawer-body{position:relative;overflow-x:hidden}
+.expane.ghost{position:absolute;left:0;right:0;top:14px;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.ex-ind,.extab{transition:none}}
 .expane .exlbl{display:block;margin-top:2px}
 .confl{list-style:none;margin:2px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
 .confl div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
@@ -652,8 +659,11 @@ td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);whit
 .tabs-in{position:relative;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-block:6px;--ti:0}
 .tab-ind{position:absolute;top:6px;bottom:6px;left:0;width:calc((100% - 16px)/5);border-radius:var(--r-s);background:var(--accent-soft);transform:translateX(calc(var(--ti) * (100% + 4px)));transition:transform .38s cubic-bezier(.2,.7,.2,1),background-color .2s;pointer-events:none}
 .tab{position:relative;z-index:1}
-#view.vt-r{animation:vtR .32s cubic-bezier(.2,.7,.2,1)}
-#view.vt-l{animation:vtL .32s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion: reduce){.tab,.tab *{transition:none!important}}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+#view.vt-r{animation:vtR .42s cubic-bezier(.2,.7,.2,1)}
+#view.vt-l{animation:vtL .42s cubic-bezier(.2,.7,.2,1)}
 @keyframes vtR{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @keyframes vtL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.tab-ind{transition:none}#view.vt-r,#view.vt-l{animation:none}}
@@ -996,8 +1006,9 @@ const validTopic=t=>!!t&&TOPICS.some(x=>x[0]===t);
 let gFromList=false;
 window.addEventListener('hashchange',()=>{const prev=route;SCROLL[scrollKey(prev)]=window.scrollY;closeAllSheets();
   const [r,sub]=parseHash();route=r;
-  if(r==='gramer'){const nt=validTopic(sub)?sub:null;if(nt!==GT){GT=nt;S.gt=nt;saveSoon()}}else gFromList=false;
-  const di=TABS.findIndex(t=>t[0]===route)-TABS.findIndex(t=>t[0]===prev);render();window.scrollTo(0,SCROLL[scrollKey(route)]||0);
+  let di=TABS.findIndex(t=>t[0]===route)-TABS.findIndex(t=>t[0]===prev);
+  if(r==='gramer'){const nt=validTopic(sub)?sub:null;if(nt!==GT){if(!di)di=nt?1:-1;GT=nt;S.gt=nt;saveSoon()}}else gFromList=false;
+  render();window.scrollTo(0,SCROLL[scrollKey(route)]||0);
   if(di&&!reducedMotion()){const v=$('#view');v.classList.remove('vt-l','vt-r');void v.offsetWidth;v.classList.add(di>0?'vt-r':'vt-l')}});
 
 function renderTabs(){
@@ -1010,7 +1021,39 @@ function renderTabs(){
 function fitCardText(){document.querySelectorAll('#cwrap .face .word,#cwrap .face .mean').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;
   while(el.scrollWidth>el.clientWidth+1&&fs>20&&n<20){fs-=2;el.style.fontSize=fs+'px';n++}})}
 window.addEventListener('resize',()=>{if(route==='kartlar')fitCardText()});
-function render(){try{renderInner()}catch(err){showCrash(err)}}
+let mvLast=null; /* some taps draw twice in a row: the second draw must continue from the look before the first */
+function render(){const now=performance.now(),m=mvLast&&now-mvLast.t<40?mvLast.m:mvSnap();mvLast={m,t:now};try{renderInner()}catch(err){showCrash(err);return}try{mvPlay(m)}catch(e){}}
+/* ---------- motion: every change of state eases in, nothing snaps ----------
+   One curve and length for the whole app; instant with "reduce motion". Elements are re-rendered at once and only their
+   appearance is animated, so a tap during a movement is never lost. */
+const MV_MS=420,MV_EASE='cubic-bezier(.4,0,.2,1)',MV_IN='cubic-bezier(.2,.7,.2,1)'; /* MV_IN: visible early, settles slowly */
+const mvOff=()=>reducedMotion()||!document.body.animate;
+function softIn(el,x,y,ms,delay){if(!el||mvOff())return;el.animate([{opacity:0,transform:`translate(${x||0}px,${y||0}px)`},{opacity:1,transform:'none'}],{duration:ms||MV_MS+60,delay:delay||0,easing:MV_IN,fill:'backwards'})}
+/* colours of selectable buttons, keyed by what they do: lets a re-rendered button fade from its old look */
+const MV_PROPS=['backgroundColor','color','borderColor','opacity','boxShadow'];
+const mvKey=b=>b.dataset.act+'|'+(b.dataset.v||b.dataset.pool||'');
+function mvLook(root,sel){const m=new Map();if(root&&!mvOff())root.querySelectorAll(sel).forEach(b=>{const c=getComputedStyle(b),o={};MV_PROPS.forEach(p=>o[p]=c[p]);m.set(mvKey(b),o)});return m}
+function mvFade(root,sel,old){if(!old.size||mvOff())return;root.querySelectorAll(sel).forEach(b=>{const o=old.get(mvKey(b));if(!o)return;const c=getComputedStyle(b),k={};let n=0;MV_PROPS.forEach(p=>{if(c[p]!==o[p]){k[p]=o[p];n++}});if(n)b.animate([k,{}],{duration:MV_MS,easing:MV_EASE})})}
+const MV_BTN='.dtab,.qmodes button,.qseg button,.opt';
+function mvSnap(){const v=document.getElementById('view'),bar=v&&v.querySelector('.qprog i'),ring=v&&v.querySelector('.t-ring .p');
+  return {route:v&&v.dataset.route,hash:location.hash,pool:CS.pool,card:CS.cur&&CS.cur.id,idx:CS.idx,dir:CS.dir,shown:v&&v.dataset.card,qs:v&&v.dataset.quiz,look:v&&v.firstChild?mvLook(v,MV_BTN):new Map(),bar:bar&&getComputedStyle(bar).width,ring:ring&&getComputedStyle(ring).strokeDashoffset}}
+function mvPlay(o){const v=document.getElementById('view'),card=[CS.pool,CS.cur&&CS.cur.id,CS.dir,CS.idx].join('|'),quiz=[Q.phase,!!Q.paused,Q.i,Q.picked!==null].join('|');
+  v.dataset.route=route;v.dataset.card=card;v.dataset.quiz=quiz;
+  if(mvOff()||o.route!==route)return; /* another screen: the page slide already covers it */
+  /* answer colours fade only within one question: the next question must never show the last one's green or red */
+  const sameQ=o.qs&&o.qs.split('|').slice(0,3).join('|')===quiz.split('|').slice(0,3).join('|');if(!sameQ)[...o.look.keys()].forEach(k=>{if(k.startsWith('qpick|'))o.look.delete(k)});
+  mvFade(v,MV_BTN,o.look);
+  if(route==='kartlar'&&o.shown&&o.shown!==card){const [p,id,d,i]=o.shown.split('|'),w=v.querySelector('#cwrap')||v.querySelector('.empty');
+    if(p!==CS.pool)softIn(w,0,12);else if(id!==(CS.cur&&CS.cur.id)){const back=CS.idx<+i&&!(CS.idx===0&&+i>1);softIn(w,back?-44:44,0)}else if(d!==CS.dir)v.querySelectorAll('#cwrap .face-mid').forEach(x=>softIn(x))}
+  if(route==='test'&&o.qs&&o.qs!==quiz){const [ph,pa,i,pk]=o.qs.split('|');
+    if(ph!==Q.phase||pa!==String(!!Q.paused)){softIn(v.querySelector('.stack'),0,16)}
+    else if(+i!==Q.i){softIn(v.querySelector('.stem'),36,0);softIn(v.querySelector('.opts'),36,0,0,30)}
+    else if(pk==='false')softIn(v.querySelector('[data-act="qnext"]'),0,12);
+    const b=v.querySelector('.qprog i');if(b&&o.bar)b.animate([{width:o.bar},{}],{duration:MV_MS,easing:MV_EASE})}
+  if(route==='home'){const r=v.querySelector('.t-ring .p');if(r&&o.ring){if(getComputedStyle(r).strokeDashoffset!==o.ring)r.animate([{strokeDashoffset:o.ring},{}],{duration:MV_MS,easing:MV_EASE})}}}
+/* colours, light/dark and text size touch the whole screen: cross-fade it (browsers without view transitions switch at once) */
+function mvScreen(fn){if(mvOff()||!document.startViewTransition||document.hidden){fn();return}
+  try{const t=document.startViewTransition(fn);[t.ready,t.finished,t.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}))}catch(e){fn()}}
 /* error boundary: never leave a blank screen; offer recovery without silently losing data */
 function showCrash(err){try{console.warn('render failed',err)}catch(_){}
   const v=document.getElementById('view');if(!v)return;
@@ -1021,7 +1064,7 @@ function renderInner(){saveQuiz();
   renderTabs();
   const v=$('#view');
   const h1=`<h1 class="sr">Kelime Durağı: ${route==='gramer'&&GT&&validTopic(GT)?TOPICS.find(x=>x[0]===GT)[1]+' (Gramer)':TABS.find(t=>t[0]===route)[1]}</h1>`;
-  if(route==='kartlar'){v.innerHTML=h1+viewCards();bindSwipe();bindTabs();fitCardText();if(!obSeen('flip')&&!CS.nudged&&CS.cur&&!reducedMotion()){CS.nudged=true;const w=document.getElementById('cwrap');w&&w.classList.add('nudge')}}
+  if(route==='kartlar'){v.innerHTML=h1+viewCards();bindSwipe();bindTabs();fitCardText();placeExInd();if(!obSeen('flip')&&!CS.nudged&&CS.cur&&!reducedMotion()){CS.nudged=true;const w=document.getElementById('cwrap');w&&w.classList.add('nudge')}}
   else if(route==='test'){v.innerHTML=h1+viewQuiz();bindTabs()}
   else if(route==='gramer'){v.innerHTML=h1+viewGrammar();bindPrep()}
   else if(route==='sozluk'){v.innerHTML=h1+viewDict();bindDict();bindTabs()}
@@ -1348,7 +1391,11 @@ function viewDict(){
     <div class="search"><label for="dq">Sözlükte ara</label>${ICON.search}<input id="dq" type="search" placeholder="örn. mitigate, azaltmak" value="${esc(DQ)}" autocomplete="off" autocapitalize="off"></div>
     <div id="dres"></div></div>`;
 }
-function dictResults(){
+function dictResults(){const box=document.getElementById('dres'),old=box.querySelectorAll('.de').length,had=!!box.firstChild,sig=DC+'|'+DQ.trim(),more=had&&box.dataset.sig===sig;box.dataset.sig=sig;
+  dictHtml();
+  if(!had||mvOff())return;if(more){[...box.querySelectorAll('.de')].slice(old,old+14).forEach((x,i)=>softIn(x,0,10,0,i*18));return}
+  const l=box.querySelector('.dl')||box.lastElementChild;l&&l.animate([{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:MV_MS,easing:MV_IN})}
+function dictHtml(){
   const q=norm(DQ.trim());
   let r=ITEMS.filter(x=>DC==='all'?!CATS[x.cat].g:x.cat===DC);
   if(q){const esc2=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),wb=new RegExp('(^|[^a-z0-9])'+esc2);
@@ -1395,14 +1442,14 @@ document.addEventListener('click',e=>{
     case 'fav':{const id=CS.cur&&CS.cur.id;if(!id)break;if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();if(CS.pool==='fav'&&!S.fav[id]){CS.list.splice(CS.idx,1);if(CS.idx>=CS.list.length)CS.idx=0;saveDeck();if(!CS.list.length){S.decks&&delete S.decks.fav;save()}cardsNext();render();break}const on=!!S.fav[id];document.querySelectorAll('#cwrap .star').forEach(st=>{st.classList.toggle('on',on);st.setAttribute('aria-pressed',on);st.setAttribute('aria-label',on?'Favorilerden çıkar':'Favorilere ekle')});buzz(10);
       document.querySelectorAll('[data-pool="fav"] .n').forEach(n=>n.textContent=poolOf('fav').length);document.querySelectorAll('[data-pool="fav"]').forEach(c=>c.disabled=!poolOf('fav').length);break}
     case 'ex':setDrawer(!CS.ex);break;
-    case 'extab':{CS.exTab=v;document.querySelectorAll('#exdrawer .extab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));document.querySelectorAll('#exdrawer .expane').forEach(x=>x.hidden=x.dataset.pane!==v);break}
+    case 'extab':switchExTab(v);break;
     case 'settings':setSettings(true,b);break;
     case 'streak':setStreak(true,b);break;
     case 'strclose':setStreak(false);break;
     case 'setclose':setSettings(false);break;
-    case 'accent':S.accent=v;save();applyTheme();renderSettings();break;
-    case 'mode':S.mode=isDark()?'light':'dark';save();applyTheme();break;
-    case 'fsize':S.fs=v;save();applyTheme();renderSettings();break;
+    case 'accent':S.accent=v;save();mvScreen(()=>{applyTheme();renderSettings()});break;
+    case 'mode':S.mode=isDark()?'light':'dark';save();mvScreen(applyTheme);break;
+    case 'fsize':S.fs=v;save();mvScreen(()=>{applyTheme();renderSettings()});break;
     case 'dmore':{DLIM+=120;dictResults();break}
     case 'dopen':{const id=b.dataset.id;const prev=DOPEN?document.querySelector('.de.has[data-id="'+DOPEN+'"]'):null;
       const set=(el,o)=>{if(!el)return;if(o){const xi=el.querySelector('.de-xi');if(!xi.firstChild){const it=ITEM_MAP.get(el.dataset.id),ex=it&&exOf(it);if(ex)xi.innerHTML=dictDetail(it,ex);void xi.offsetHeight}}el.classList.toggle('open',o);el.querySelector('.de-h').setAttribute('aria-expanded',o);const xi=el.querySelector('.de-xi');if(o)xi.removeAttribute('inert');else xi.setAttribute('inert','')};
@@ -1467,6 +1514,22 @@ function bindTabs(){
   tr.addEventListener('pointermove',e=>{if(t0!==null)toPos(e.clientX)});
   const tu=()=>{t0=null;el.classList.remove('grab')};tr.addEventListener('pointerup',tu);tr.addEventListener('pointercancel',tu);
 }
+/* detail tabs under the card: the pill glides, the old pane fades out while the new one slides in, the height follows */
+const EXT_MS=560,EXT_EASE='cubic-bezier(.4,0,.2,1)';
+function placeExInd(){const box=document.querySelector('#exdrawer .extabs');if(!box)return;const sel=box.querySelector('.extab[aria-selected="true"]');if(!sel)return;
+  let ind=box.querySelector('.ex-ind');const fresh=!ind;if(fresh){ind=document.createElement('span');ind.className='ex-ind';ind.setAttribute('aria-hidden','true');box.prepend(ind)}
+  if(fresh)ind.style.transition='none';ind.style.width=sel.offsetWidth+'px';ind.style.transform=`translateX(${sel.offsetLeft}px)`;box.classList.add('has-ind');
+  if(fresh){void ind.offsetWidth;ind.style.transition=''}}
+function switchExTab(v){const tabs=[...document.querySelectorAll('#exdrawer .extab')],from=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true'),to=tabs.findIndex(t=>t.dataset.v===v);
+  if(to<0||to===from)return;CS.exTab=v;const body=document.querySelector('#exdrawer .drawer-body'),panes=[...body.querySelectorAll('.expane:not(.ghost)')],prev=panes.find(x=>!x.hidden),next=panes.find(x=>x.dataset.pane===v);
+  const h0=body.offsetHeight,top=body.scrollTop;body.getAnimations().forEach(a=>a.cancel());body.querySelectorAll('.ghost').forEach(g=>g.remove());panes.forEach(x=>x.getAnimations().forEach(a=>a.cancel()));
+  tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));panes.forEach(x=>x.hidden=x!==next);body.scrollTop=0;placeExInd();
+  if(reducedMotion()||!body.animate)return;
+  const d=to>from?1:-1,h1=body.offsetHeight,ghost=prev.cloneNode(true);ghost.hidden=false;ghost.classList.add('ghost');ghost.setAttribute('aria-hidden','true');ghost.style.marginTop=-top+'px';body.appendChild(ghost);
+  ghost.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-20*d}px)`}],{duration:EXT_MS*.38,easing:EXT_EASE,fill:'forwards'}).finished.then(()=>ghost.remove(),()=>{});
+  next.animate([{opacity:0,transform:`translateX(${36*d}px)`},{opacity:0,transform:`translateX(${28*d}px)`,offset:.32},{opacity:1,transform:'none'}],{duration:EXT_MS,easing:EXT_EASE});
+  if(h0!==h1)body.animate([{height:h0+'px',overflowY:'hidden'},{height:h1+'px',overflowY:'hidden'}],{duration:EXT_MS,easing:EXT_EASE})}
+window.addEventListener('resize',placeExInd);
 /* drawer that slides out from under the card */
 function setDrawer(open){
   const d=document.getElementById('exdrawer'),w=document.getElementById('cwrap');if(!d)return;CS.ex=open;
@@ -1524,18 +1587,23 @@ function applyTheme(){const r=document.documentElement;r.setAttribute('data-fs',
   else if(modeSetByApp){r.removeAttribute('data-theme');modeSetByApp=false}
   syncModeBtn();
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',getComputedStyle(r).getPropertyValue('--hero').trim()||'#4C1D95');}
-function renderSettings(){
-  const row=(name,brief,ctl)=>`<div class="st-row"><div class="st-n">${name}${brief}</div><div class="st-c">${ctl}</div></div>`;
+function renderSettings(){const box=document.getElementById('setbody'),had=SET_OPEN&&box.firstChild,h0=box.offsetHeight,rows=had?new Set([...box.children].map(x=>x.dataset.k)):null;
+  settingsHtml();
+  if(!had||mvOff())return;box.getAnimations().forEach(a=>a.cancel());const h1=box.offsetHeight;
+  [...box.children].forEach(x=>{if(!rows.has(x.dataset.k))softIn(x,0,8,0,40)});
+  if(h0!==h1)box.animate([{height:h0+'px',overflowY:'hidden'},{height:h1+'px',overflowY:'hidden'}],{duration:MV_MS,easing:MV_EASE})}
+function settingsHtml(){
+  const row=(name,brief,ctl)=>`<div class="st-row" data-k="${name}"><div class="st-n">${name}${brief}</div><div class="st-c">${ctl}</div></div>`;
   document.getElementById('setbody').innerHTML=
   row('Renk','',ACCENTS.map(([k,l,c])=>`<button class="sw" data-act="accent" data-v="${k}" aria-label="${l}" title="${l}" aria-pressed="${(S.accent||'purple')===k}"><i style="background:${c}"></i></button>`).join(''))+
   row('Yazı','',`<div class="st-seg" role="group" aria-label="Yazı boyutu">${FSIZES.map(([k,l,px])=>`<button data-act="fsize" data-v="${k}" aria-label="${l}" title="${l}" aria-pressed="${(S.fs||'m')===k}" style="font-size:${px}px">A</button>`).join('')}</div>`)+
   row('Yedek',STORE.ok?'<small>Cihazda saklı</small>':'<small class="bad">Kayıt kapalı</small>',`<button class="st-b" data-act="bkdown">İndir</button><button class="st-b" data-act="bkcopy">Kopyala</button><button class="st-b" data-act="bkopen" aria-expanded="${BK.open}">Yükle</button>`)+
-  (BK.code?`<div class="st-x"><label class="bk-lbl" for="bkcode">Yedek kodu</label><textarea id="bkcode" class="bk-ta" rows="2" readonly style="margin:0">${esc(BK.code)}</textarea></div>`:'')+
-  (BK.open?`<div class="st-x"><textarea id="bktxt" class="bk-ta" rows="2" aria-label="Yedek kodu" placeholder="Yedek kodunu yapıştır" spellcheck="false" autocomplete="off">${esc(BK.text)}</textarea>
+  (BK.code?`<div class="st-x" data-k="code"><label class="bk-lbl" for="bkcode">Yedek kodu</label><textarea id="bkcode" class="bk-ta" rows="2" readonly style="margin:0">${esc(BK.code)}</textarea></div>`:'')+
+  (BK.open?`<div class="st-x" data-k="restore"><textarea id="bktxt" class="bk-ta" rows="2" aria-label="Yedek kodu" placeholder="Yedek kodunu yapıştır" spellcheck="false" autocomplete="off">${esc(BK.text)}</textarea>
     ${BK.err?`<p class="bk-err" role="alert">${esc(BK.err)}</p>`:''}
     ${BK.confirm?`<div class="st-row" style="border:0;min-height:0" role="alertdialog" aria-label="Geri yükleme onayı"><div class="st-n">Yerine geçsin mi?</div><div class="st-c"><button class="st-b" data-act="bkno">Vazgeç</button><button class="st-b danger" data-act="bkyes">Yükle</button></div></div>`
     :`<div class="bk-row"><label class="pill bk bk-file">Dosya seç<input type="file" id="bkfile" accept=".json,application/json,text/plain"></label><button class="pill bk acc" data-act="bkrestore">Geri yükle</button></div>`}</div>`:'')+
-  (confirmReset?`<div class="st-row" role="alertdialog" aria-label="Sıfırlama onayı"><div class="st-n">Silinsin mi?<small>Favoriler kalır</small></div><div class="st-c"><button class="st-b danger" data-act="resetyes">Sıfırla</button><button class="st-b" data-act="resetno">Vazgeç</button></div></div>`
+  (confirmReset?`<div class="st-row" data-k="confirm" role="alertdialog" aria-label="Sıfırlama onayı"><div class="st-n">Silinsin mi?<small>Favoriler kalır</small></div><div class="st-c"><button class="st-b danger" data-act="resetyes">Sıfırla</button><button class="st-b" data-act="resetno">Vazgeç</button></div></div>`
   :row('İlerleme','<small>Favoriler kalır</small>','<button class="st-b bad" data-act="reset">Sıfırla</button>'));
 }
 /* backup & restore */
