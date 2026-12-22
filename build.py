@@ -19,6 +19,7 @@ head = '''<!doctype html>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KD YDS">
 <meta name="robots" content="noindex, nofollow">
+<style>body{margin:0}</style>
 '''
 sw_reg = '''<script>
 /* PWA: offline cache; a new version activates on the next launch */
