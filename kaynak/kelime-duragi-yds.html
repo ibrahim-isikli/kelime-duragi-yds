@@ -184,6 +184,10 @@ button.streak{border:0;color:inherit;min-height:40px;cursor:pointer}
 #setsheet{max-width:440px;max-height:min(90vh,760px)}
 #setsheet .sheet-grab{height:20px}
 #setsheet .sheet-head{align-items:center;padding-bottom:4px}
+/* close button: a small 30px circle; the tap area stays 44px */
+.sheet .sheet-x{position:relative;width:44px;height:44px;margin-right:-7px;background:none;border-color:transparent;box-shadow:none;isolation:isolate}
+.sheet .sheet-x::before{content:"";position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;background:var(--sunk);z-index:-1}
+.sheet .sheet-x svg{width:14px;height:14px}
 #setsheet .sheet-ttl h2{font-size:22px;margin:0}
 #setsheet .sheet-body{padding:0}
 .st-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;border-top:1px solid var(--line)}
@@ -1451,7 +1455,7 @@ document.addEventListener('click',e=>{
     case 'strclose':setStreak(false);break;
     case 'setclose':setSettings(false);break;
     case 'accent':S.accent=v;save();mvScreen(()=>{applyTheme();renderSettings()});break;
-    case 'mode':S.mode=isDark()?'light':'dark';save();mvScreen(applyTheme);break;
+    case 'mode':S.mode=(S.mode==='dark'||S.mode==='light'?S.mode==='dark':isDark())?'light':'dark';save();mvScreen(applyTheme);break;
     case 'fsize':S.fs=v;save();mvScreen(()=>{applyTheme();renderSettings()});break;
     case 'dmore':{DLIM+=120;dictResults();break}
     case 'dopen':{const id=b.dataset.id;const prev=DOPEN?document.querySelector('.de.has[data-id="'+DOPEN+'"]'):null;
