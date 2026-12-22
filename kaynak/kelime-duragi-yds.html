@@ -103,7 +103,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;margin:0
 .brand small{display:block;font-size:12px;opacity:.8;letter-spacing:.6px;text-transform:uppercase;font-weight:700}
 .brand>div{min-width:0}
 .brand b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:clamp(17px,5vw,21px)}
-.brand{gap:10px}
+.brand{gap:10px;flex:0 1 auto;margin-right:auto;min-height:44px;text-decoration:none;border-radius:12px}
+.brand:active .brand-logo{transform:scale(.94)}
 .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;letter-spacing:.5px}
 .top-in{gap:8px}
 .streak{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--on-hero) 14%,transparent);white-space:nowrap}
@@ -258,28 +259,44 @@ span.chip{cursor:default;min-height:36px;font-weight:400}
 .goal{margin-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}
 .goal button{border:2px solid color-mix(in srgb,var(--on-hero) 35%,transparent);background:transparent;color:var(--on-hero);border-radius:99px;min-width:44px;min-height:44px;padding:0 10px;font-weight:700;font-size:14px}
 .goal button[aria-pressed="true"]{background:var(--on-hero);border-color:var(--on-hero);color:var(--hero)}
-.today2{background:var(--surface);border:3px solid var(--edge);border-radius:var(--r-l);padding:18px 20px;box-shadow:var(--sh-clay);display:flex;flex-direction:column;gap:8px}
-.t-row{display:flex;justify-content:space-between;align-items:center}
+/* today: one compact row, progress ring + status + goal; the goal choices open underneath */
+.today2{background:var(--surface);border:3px solid var(--edge);border-radius:var(--r-l);padding:12px 14px;box-shadow:var(--sh-clay);display:flex;flex-direction:column;gap:12px}
+.t-row{display:flex;align-items:center;gap:14px}
+.t-ring{position:relative;flex:none;width:68px;height:68px}
+.t-ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.t-ring circle{fill:none;stroke-width:9;stroke:var(--sunk)}
+.t-ring .p{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .4s ease-out}
+.t-ring.done .p{stroke:var(--good)}
+.t-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-size:26px;line-height:1;color:var(--accent-ink)}
+.t-ring b.xl{font-size:19px}
+.t-txt{flex:1;min-width:0;font-weight:700;font-size:18px;line-height:1.2}
+.t-txt small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--muted)}
+.t-txt i{font-style:normal}
+@media (max-width:420px){:root[data-fs="l"] .t-txt i{display:none}}
+@media (max-width:350px){.t-txt i{display:none}.t-row{gap:10px}.t-ring{width:58px;height:58px}.t-row .t-goal{padding:0 10px}}
+@media (max-width:350px){:root[data-fs="l"] .t-row{gap:8px}:root[data-fs="l"] .t-ring{width:50px;height:50px}:root[data-fs="l"] .t-row .t-goal{padding:0 8px;gap:3px;font-size:13px}:root[data-fs="l"] .today2{padding-inline:10px}:root[data-fs="l"] .t-txt{font-size:15px}:root[data-fs="l"] .t-txt small{font-size:12px}}
 .t-goal{font-size:14px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:0 14px;min-height:40px;border:0;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
-.t-pick{display:grid;grid-template-rows:0fr;margin-top:-8px;transition:grid-template-rows .34s cubic-bezier(.2,.7,.2,1),margin-top .34s cubic-bezier(.2,.7,.2,1)}
+.t-pick{display:grid;grid-template-rows:0fr;margin-top:-12px;transition:grid-template-rows .34s cubic-bezier(.2,.7,.2,1),margin-top .34s cubic-bezier(.2,.7,.2,1)}
 .t-pick.open{grid-template-rows:1fr;margin-top:0}
 .t-pick-in{min-height:0;overflow:hidden;opacity:0;transform:translateY(-6px);transition:opacity .24s ease-out,transform .34s cubic-bezier(.2,.7,.2,1)}
 .t-pick.open .t-pick-in{opacity:1;transform:none;transition-delay:.06s}
 .t-chev{display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 .t-goal[aria-expanded="true"] .t-chev{transform:rotate(180deg)}
 @media (prefers-reduced-motion: reduce){.t-pick,.t-pick-in,.t-chev{transition:none}}
-.t-num{display:flex;align-items:baseline;gap:8px}
-.t-num b{font-family:var(--f-display);font-size:56px;line-height:1;color:var(--accent-ink)}
-.t-num span{font-size:17px;font-weight:700;color:var(--muted)}
-.t-bar{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden}
-.t-bar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .4s ease-out}
-.t-msg{margin:0;font-size:15px;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--surface);border:3px solid var(--edge);border-radius:var(--r-s);padding:12px;box-shadow:var(--sh-clay)}
 .stat b{display:block;font-family:var(--f-display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--muted)}
-.wotd .word{font-family:var(--f-word);font-size:40px;font-weight:600;line-height:1.05;margin:6px 0 4px;color:var(--accent-ink)}
-.wotd .mean{font-size:18px;font-weight:700}
+/* word of the day: same compact row as the today card; the example opens underneath */
+.w-txt{flex:1;min-width:0}
+.w-lbl{font-size:12px;font-weight:700;color:var(--muted)}
+.w-word{margin-top:2px;font-family:var(--f-word);font-size:24px;font-weight:600;line-height:1.15;letter-spacing:-.01em;color:var(--accent-ink);overflow-wrap:break-word}
+.w-mean{margin-top:2px;font-size:15px;line-height:1.3}
+.w-ex{padding:12px 14px;border-radius:16px;background:var(--accent-soft)}
+.w-ex p{margin:0;font-family:var(--f-word);font-size:17px;line-height:1.4}
+.w-ex p b{font-weight:600;color:var(--accent-ink)}
+.w-ex p+p{margin-top:4px;font-family:var(--f-body);font-size:14px;color:var(--muted)}
+.t-more{flex:none}
 .tag{font-family:var(--f-mono);font-size:12px;padding:3px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);font-weight:500;white-space:nowrap}
 .quick3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0}
 .qc{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 4px;border:0;background:transparent;border-radius:16px}
@@ -321,17 +338,21 @@ span.chip{cursor:default;min-height:36px;font-weight:400}
 .qa svg{width:22px;height:22px}
 .qa b{font-size:15px;line-height:1.2}
 .qa span{font-size:13px;color:var(--muted)}
-.cats{display:flex;flex-direction:column;padding-block:4px}
-.cat{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;min-height:56px;border:0;border-bottom:2px dashed var(--line);background:none;text-align:left;width:100%}
-.cat:last-child{border-bottom:0}
-.cat b{font-size:16px}
-.cat .c{font-size:14px;color:var(--muted);align-self:center;font-variant-numeric:tabular-nums}
-.bar{grid-column:1/-1;height:10px;border-radius:99px;background:var(--sunk);overflow:hidden;display:flex;box-shadow:inset 1px 1px 3px rgba(0,0,0,.08)}
+/* progress: heading with the two totals (their dots explain the bar colours), then one line per list */
+.p-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;padding:2px 0 6px}
+.p-head h2{font-family:var(--f-body);font-size:18px;font-weight:700;line-height:1.2}
+.p-sum{display:flex;gap:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.p-sum i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.p-sum .l{background:var(--good)}.p-sum .s{background:var(--accent);opacity:.55}
+.cat{display:grid;grid-template-columns:minmax(0,9.2em) minmax(24px,1fr) 4.6em;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px}
+.cat b{font-weight:700;line-height:1.15;overflow-wrap:break-word}
+.cat .c{display:block;width:auto;height:auto;font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cat:active{background:var(--sunk)}
+@media (max-width:350px){.cat{grid-template-columns:minmax(0,7.2em) minmax(24px,1fr) 4.2em;gap:8px;font-size:14px}.cat .c{font-size:12px}}
+.bar{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden;display:flex;box-shadow:inset 1px 1px 3px rgba(0,0,0,.08)}
 .bar i{display:block;height:100%}
 .bar .l{background:var(--good)}
 .bar .s{background:var(--accent);opacity:.55}
-.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 
 /* Flashcards */
 .deck-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
@@ -652,7 +673,6 @@ td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);whit
 .face .mean{font-family:var(--f-word);font-weight:600;font-size:clamp(34px,10vw,48px);line-height:1.15;letter-spacing:-.01em}
 .face.back .face-mid .hint{font-family:var(--f-word);font-size:19px;font-weight:500;margin-bottom:4px}
 .stem .w{font-size:clamp(28px,8vw,38px);letter-spacing:-.01em}
-.wotd .word{font-size:34px;letter-spacing:-.01em}
 .sb-en,.exen,.ex i{font-size:18px;line-height:1.45}
 .qask{padding:4px 2px 4px;text-align:center}
 .qask h2{font-family:var(--f-display);font-size:24px;margin:4px 0 6px}
@@ -674,7 +694,6 @@ td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);whit
 .de-xi .sb-cmp li{padding:7px 10px}
 @media (hover:hover){.de.has .de-h:hover b{color:var(--accent-ink)}}
 @media (prefers-reduced-motion: reduce){.de-x,.de-xi,.de-chev{transition:none}}
-.cat .c{white-space:nowrap;font-size:12px}
 .qc{min-width:0}
 .qc-i{width:min(104px,100%)!important;height:auto!important;aspect-ratio:1}
 .qc-l{text-align:center;line-height:1.2;white-space:nowrap;font-size:clamp(12px,3.9vw,16px)!important}
@@ -781,10 +800,10 @@ button.streak{min-height:44px}
 </style>
 
 <header class="top"><div class="top-in">
-  <div class="brand">
+  <a class="brand" href="#home" id="brandhome" aria-label="Kelime Durağı YDS, ana sayfa">
     <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="9" y="5" width="16" height="20" rx="3.5" transform="rotate(12 17 15)" stroke="currentColor" stroke-opacity=".55" stroke-width="2.2"/><rect x="6" y="8" width="16" height="20" rx="3.5" fill="currentColor"/><path d="M10.5 14.5h7M10.5 18.5h4.5" stroke="var(--hero)" stroke-width="2.2" stroke-linecap="round"/></svg></span>
     <div><b>Kelime Durağı</b><small>YDS</small></div>
-  </div>
+  </a>
   <button class="streak" id="streak" data-act="streak" aria-haspopup="dialog">0 gün seri</button>
   <button class="gear mode" data-act="mode" id="modebtn" aria-label="Gece moduna geç"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="i-moon"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
   <button class="gear" data-act="settings" aria-label="Ayarlar" aria-haspopup="dialog"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -1000,40 +1019,44 @@ function renderInner(){saveQuiz();
 }
 
 /* ---------- HOME ---------- */
-let confirmReset=false,goalOpen=false;
+let confirmReset=false,goalOpen=false,wotdOpen=false;
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setGoalPick(open){goalOpen=open;const pk=document.getElementById('tpick'),bt=document.querySelector('.t-goal');if(!pk)return;
+  pk.classList.toggle('open',open);const inn=pk.firstElementChild;if(open)inn.removeAttribute('inert');else inn.setAttribute('inert','');if(bt)bt.setAttribute('aria-expanded',open)}
+function setWotd(open){wotdOpen=open;const pk=document.getElementById('wotdex'),bt=document.querySelector('.t-more');if(!pk)return;
   pk.classList.toggle('open',open);const inn=pk.firstElementChild;if(open)inn.removeAttribute('inert');else inn.setAttribute('inert','');if(bt)bt.setAttribute('aria-expanded',open)}
 function wotd(){const d=new Date();const pool=poolOf('all');let h=0;for(const c of dkey(d))h=(h*31+c.charCodeAt(0))>>>0;return pool[h%pool.length]}
 function viewHome(){
   const n=todayN(),g=S.goal,p=Math.min(1,n/g),C=2*Math.PI*40;
   const acc=S.answered?Math.round(100*S.correct/S.answered):0;
-  const totL=ITEMS.filter(learned).length;
-  const w=wotd();
+  const totL=poolOf('all').filter(learned).length;const totS=poolOf('all').filter(x=>seen(x)&&!learned(x)).length;
+  const w=wotd(),wx=(e=>e&&e.en?e:null)(exOf(w));
   const cats=MAIN_CATS.map(c=>{const it=byCat(c),L=it.filter(learned).length,Se=it.filter(x=>seen(x)&&!learned(x)).length;
-    return `<button class="cat" data-act="study" data-pool="${c}"><b>${CATS[c].name}</b><span class="c">${L} / ${it.length}</span><span class="bar"><i class="l" style="width:${100*L/it.length}%"></i><i class="s" style="width:${100*Se/it.length}%"></i></span></button>`}).join('');
+    return `<button class="cat" data-act="study" data-pool="${c}"><b>${CATS[c].name}</b><span class="bar" aria-hidden="true"><i class="l" style="width:${100*L/it.length}%"></i><i class="s" style="width:${100*Se/it.length}%"></i></span><span class="c">${L} / ${it.length}</span></button>`}).join('');
   return `<div class="stack">
   <section class="today2" aria-label="Bugünkü ilerleme">
-    <div class="t-row"><span class="eyebrow">Bugün</span><button class="t-goal" data-act="goalpick" aria-expanded="${goalOpen}" aria-controls="tpick">Hedef ${g} <span class="t-chev" aria-hidden="true">▾</span></button></div>
+    <div class="t-row">
+      <div class="t-ring ${n>=g?'done':''}" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(n,g)}" aria-label="Günlük hedef"><svg viewBox="0 0 92 92" aria-hidden="true" focusable="false"><circle cx="46" cy="46" r="40"/>${n?`<circle class="p" cx="46" cy="46" r="40" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/>`:''}</svg><b class="mono ${n>999?'xl':''}">${n}</b></div>
+      <div class="t-txt">Bugün<small>${n>=g?'Tamamlandı':(g-n)+'<i> kelime</i> kaldı'}</small></div>
+      <button class="t-goal" data-act="goalpick" aria-expanded="${goalOpen}" aria-controls="tpick">Hedef ${g} <span class="t-chev" aria-hidden="true">▾</span></button>
+    </div>
     <div class="t-pick ${goalOpen?'open':''}" id="tpick"><div class="t-pick-in" ${goalOpen?'':'inert'}><div class="qseg" role="group" aria-label="Günlük hedef">${[10,20,40,80].map(x=>`<button data-act="goal" data-v="${x}" aria-pressed="${S.goal===x}">${x}</button>`).join('')}</div></div></div>
-    <div class="t-num"><b class="mono">${n}</b><span>/ ${g} kelime</span></div>
-    <div class="t-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(n,g)}" aria-label="Günlük hedef"><i style="width:${100*p}%"></i></div>
-    <p class="t-msg">${n>=g?'Günlük hedef tamamlandı.':n?'Hedefe '+(g-n)+' kelime kaldı.':'Bugün henüz çalışmadın. Çevirdiğin kartlar ve çözdüğün sorular sayılır.'}</p>
   </section>
   <div class="quick3">
     <button class="qc" data-act="study" data-pool=""><span class="qc-i">${ICON.cards}</span><span class="qc-l">Kartlar</span></button>
     <button class="qc main" data-act="quickquiz"><span class="qc-i"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></span><span class="qc-l">Hızlı test</span></button>
     <button class="qc" data-act="wrongquiz" ${wrongCount()?'':'disabled'}><span class="qc-i">${ICON.redo}${wrongCount()?`<em class="qc-n">${wrongCount()}</em>`:''}</span><span class="qc-l">Yanlışlarım</span></button>
   </div>
-  <section class="panel wotd" aria-label="Günün kelimesi">
-    <div class="h-sec"><span class="eyebrow">Günün kelimesi</span><span class="tag">${CATS[w.cat].tag}</span></div>
-    <div class="word" lang="en">${esc(w.w)}</div>
-    <div class="mean">${esc(w.m)}</div>
+  <section class="today2 wotd" aria-label="Günün kelimesi">
+    <div class="t-row">
+      <div class="w-txt"><div class="w-lbl">Günün kelimesi · <span lang="en">${CATS[w.cat].tag}</span></div><div class="w-word" lang="en">${esc(w.w)}</div><div class="w-mean">${esc(w.m)}</div></div>
+      ${wx?`<button class="t-goal t-more" data-act="wotdex" aria-expanded="${wotdOpen}" aria-controls="wotdex">Örnek <span class="t-chev" aria-hidden="true">▾</span></button>`:''}
+    </div>
+    ${wx?`<div class="t-pick ${wotdOpen?'open':''}" id="wotdex"><div class="t-pick-in" ${wotdOpen?'':'inert'}><div class="w-ex"><p lang="en">${exHtml(wx.en)}</p><p>${esc(wx.tr)}</p></div></div></div>`:''}
   </section>
-  <section class="stack" style="gap:10px">
-    <div class="h-sec"><h2>İlerlemen</h2></div>
-    <div class="legend"><span><i style="background:var(--good)"></i>Öğrenildi (3+ doğru)</span><span><i style="background:var(--accent);opacity:.55"></i>Çalışılıyor</span></div>
-    <div class="panel cats">${cats}</div>
+  <section class="today2 prog" aria-label="İlerlemen" style="gap:0">
+    <div class="p-head"><h2>İlerlemen</h2><div class="p-sum"><span><i class="l"></i>${totL} öğrenildi</span><span><i class="s"></i>${totS} çalışılıyor</span></div></div>
+    ${cats}
   </section>
   </div>`;
 }
@@ -1334,6 +1357,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,v=b.dataset.v,p=b.dataset.pool;
   switch(a){
     case 'goal':{S.goal=+v;save();document.querySelectorAll('#tpick [data-act="goal"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));setGoalPick(false);setTimeout(render,reducedMotion()?0:340);break}
+    case 'wotdex':setWotd(!wotdOpen);break;
     case 'goalpick':setGoalPick(!goalOpen);break;
     case 'bkdown':downloadBackup();break;
     case 'bkcopy':copyBackup();break;
@@ -1601,7 +1625,9 @@ let ltT=null;
 function showLToast(it){const t=document.getElementById('ltoast');t.classList.remove('msg');t.innerHTML=`<b lang="en">${esc(it.w)}</b><i aria-hidden="true">→</i><span>${esc(it.m)}</span><em>${esc(it.g||'')}</em>`;t.hidden=false;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(ltT);ltT=setTimeout(hideLToast,5000)}
 function hideLToast(){const t=document.getElementById('ltoast');if(!t)return;t.classList.remove('show');clearTimeout(ltT);setTimeout(()=>{if(!t.classList.contains('show')){t.hidden=true;t.classList.remove('msg')}},220);document.querySelectorAll('.lchip[aria-pressed="true"]').forEach(c=>c.setAttribute('aria-pressed','false'))}
 window.addEventListener('hashchange',hideLToast);
-document.addEventListener('pointerdown',e=>{if(goalOpen&&!e.target.closest('.today2'))setGoalPick(false)},true);
+/* logo and name open the home page, always at its top */
+document.getElementById('brandhome').addEventListener('click',()=>{SCROLL.home=0;if(route==='home')window.scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'})});
+document.addEventListener('pointerdown',e=>{if(goalOpen&&!e.target.closest('.today2:not(.wotd,.prog)'))setGoalPick(false)},true);
 document.addEventListener('keydown',e=>{if(goalOpen&&e.key==='Escape'){setGoalPick(false);const g=document.querySelector('.t-goal');g&&g.focus()}});
 document.documentElement.lang='tr';
 loadQuiz();
