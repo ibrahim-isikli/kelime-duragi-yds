@@ -186,7 +186,6 @@ button.streak{border:0;color:inherit;min-height:40px;cursor:pointer}
 .gear svg{width:20px;height:20px}
 .gear:active{transform:rotate(30deg)}
 /* narrow phones: keep the full title next to three header buttons */
-@media (max-width:400px){.top-in{gap:6px}.streak{padding-inline:10px}.brand b{font-size:17px}}
 @media (max-width:350px){.brand-logo{display:none}}
 .mode .i-sun,.mode.dark .i-moon{display:none}.mode.dark .i-sun{display:block}
 .pill{min-height:40px;padding:0 14px;border:0;border-radius:99px;font-weight:700;font-size:14px;background:var(--surface);color:var(--ink)}
@@ -793,6 +792,17 @@ h3.sb-h{line-height:1.5;text-wrap:wrap}
 /* QA-013: 44px touch targets */
 button.streak{min-height:44px}
 .gear{width:44px;height:44px}
+/* slim header: 52px tall. Buttons look 36px but keep a 44px touch area (transparent border) */
+.top{border-radius:0 0 18px 18px}
+.top-in{padding-block:4px;gap:0}
+.brand-logo{width:32px;height:32px;border-radius:10px}
+.brand-logo svg{width:24px;height:24px}
+.brand b{font-size:18px}
+.brand small{font-size:10px;line-height:1.2}
+.gear,button.streak{border:4px solid transparent;background-clip:padding-box}
+.gear svg{width:18px;height:18px}
+button.streak{padding:0 10px}
+.top-in>.gear:last-child{margin-right:-4px}
 .t-goal{min-height:44px}
 .sheet-x{width:44px!important;height:44px!important}
 .pill{min-height:44px}
