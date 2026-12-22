@@ -72,6 +72,10 @@
 
 *{box-sizing:border-box}
 html,body{min-height:100%}
+/* things that slide in from the side must not widen the page: phones answer that by zooming out for a moment,
+   which pushed the bottom menu down on every switch. "clip" (not "hidden") keeps the sticky header working */
+html{overflow-x:hidden}
+body{overflow-x:clip}
 /* Scroll bars: hidden on every device; scrolling itself still works */
 @supports selector(::-webkit-scrollbar){
 ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
@@ -424,7 +428,7 @@ span.chip{cursor:default;min-height:36px;font-weight:400}
 .drawer-clip{min-height:0;overflow:hidden}
 .drawer-in{padding:40px 16px 16px;background:var(--surface);border:3px solid var(--edge);border-top:0;border-radius:0 0 var(--r-l) var(--r-l);transform:translateY(-40px);opacity:0;transition:transform .38s cubic-bezier(.2,.7,.2,1),opacity .25s ease-out}
 .drawer.open .drawer-in{transform:none;opacity:1}
-.drawer-body{max-height:44vh;overflow-y:auto;overscroll-behavior:contain;padding-top:14px}
+.drawer-body{padding-top:14px}
 .drawer .extabs{background:var(--sunk)}
 @media (prefers-reduced-motion: reduce){.drawer,.drawer-in{transition:none}}
 /* sheet v2 — sade, hafif */
@@ -480,7 +484,7 @@ span.chip{cursor:default;min-height:36px;font-weight:400}
 .ex-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;border-radius:9px;background:var(--accent);transition:transform .56s cubic-bezier(.4,0,.2,1),width .56s cubic-bezier(.4,0,.2,1)}
 .extab{position:relative;z-index:1;transition:color .36s ease}
 .has-ind .extab[aria-selected="true"]{background:transparent}
-.drawer-body{position:relative;overflow-x:hidden}
+.drawer-body{position:relative;overflow:hidden}
 .expane.ghost{position:absolute;left:0;right:0;top:14px;pointer-events:none}
 @media (prefers-reduced-motion: reduce){.ex-ind,.extab{transition:none}}
 .expane .exlbl{display:block;margin-top:2px}
@@ -767,7 +771,6 @@ td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);whit
   .deck:has(> .cardhint) .fcard{height:clamp(180px,calc(100vh - 176px),380px);height:clamp(180px,calc(100dvh - 176px),380px)}
   .deck .fcard{height:clamp(180px,calc(100vh - 176px),380px);height:clamp(180px,calc(100dvh - 176px),380px)}
   .face{padding:14px}
-  .drawer-body{max-height:60vh}
 }
 /* QA-014: very narrow screens and large text */
 .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1524,6 +1527,7 @@ function switchExTab(v){const tabs=[...document.querySelectorAll('#exdrawer .ext
   if(to<0||to===from)return;CS.exTab=v;const body=document.querySelector('#exdrawer .drawer-body'),panes=[...body.querySelectorAll('.expane:not(.ghost)')],prev=panes.find(x=>!x.hidden),next=panes.find(x=>x.dataset.pane===v);
   const h0=body.offsetHeight,top=body.scrollTop;body.getAnimations().forEach(a=>a.cancel());body.querySelectorAll('.ghost').forEach(g=>g.remove());panes.forEach(x=>x.getAnimations().forEach(a=>a.cancel()));
   tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));panes.forEach(x=>x.hidden=x!==next);body.scrollTop=0;placeExInd();
+  showDrawer(EXT_MS);
   if(reducedMotion()||!body.animate)return;
   const d=to>from?1:-1,h1=body.offsetHeight,ghost=prev.cloneNode(true);ghost.hidden=false;ghost.classList.add('ghost');ghost.setAttribute('aria-hidden','true');ghost.style.marginTop=-top+'px';body.appendChild(ghost);
   ghost.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-20*d}px)`}],{duration:EXT_MS*.38,easing:EXT_EASE,fill:'forwards'}).finished.then(()=>ghost.remove(),()=>{});
@@ -1531,12 +1535,23 @@ function switchExTab(v){const tabs=[...document.querySelectorAll('#exdrawer .ext
   if(h0!==h1)body.animate([{height:h0+'px',overflowY:'hidden'},{height:h1+'px',overflowY:'hidden'}],{duration:EXT_MS,easing:EXT_EASE})}
 window.addEventListener('resize',placeExInd);
 /* drawer that slides out from under the card */
+/* bring the whole panel into view: its last line ends above the bottom menu. If it is taller than the screen, its tabs stay
+   right under the header. Moves together with the opening; a touch or the wheel takes over at once */
+let shStop=null;
+function showDrawer(ms){const d=document.getElementById('exdrawer');if(!d||!CS.ex)return;if(shStop)shStop();
+  const inn=d.querySelector('.drawer-in'),nav=document.querySelector('.tabs').getBoundingClientRect().top,hd=document.querySelector('.top'),head=getComputedStyle(hd).position==='sticky'?Math.max(0,hd.getBoundingClientRect().bottom):0,
+    top=d.getBoundingClientRect().top,pad=parseFloat(getComputedStyle(inn).paddingTop)*(inn.getBoundingClientRect().height/inn.offsetHeight||1),h=inn.getBoundingClientRect().height;
+  const need=top+h+10-nav,most=top+pad-head-8,by=Math.min(need,most);if(by<=1)return;
+  const y0=window.scrollY;if(reducedMotion()){window.scrollTo(0,y0+by);requestAnimationFrame(()=>window.scrollTo(0,y0+by));return}
+  let id=0,t0=0;const evs=['touchstart','wheel','keydown'],stop=()=>{cancelAnimationFrame(id);evs.forEach(e=>removeEventListener(e,stop));shStop=null};shStop=stop;
+  evs.forEach(e=>addEventListener(e,stop,{passive:true}));
+  const step=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/(ms+60)),k=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;window.scrollTo(0,y0+by*k);if(p<1)id=requestAnimationFrame(step);else stop()};id=requestAnimationFrame(step)}
 function setDrawer(open){
   const d=document.getElementById('exdrawer'),w=document.getElementById('cwrap');if(!d)return;CS.ex=open;
   d.classList.toggle('open',open);w&&w.classList.toggle('ex-on',open);
   const inn=d.querySelector('.drawer-in');if(open)inn.removeAttribute('inert');else inn.setAttribute('inert','');
   document.querySelectorAll('#cwrap .helpq').forEach(h=>{h.setAttribute('aria-expanded',open);h.classList.toggle('on',open)});
-  if(open)setTimeout(()=>{const r=d.getBoundingClientRect(),ct=w.getBoundingClientRect().top;const lim=innerHeight-96;if(r.bottom>lim)window.scrollBy({top:Math.min(r.bottom-lim,Math.max(0,ct-150)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},380);
+  if(open)showDrawer(380);
 }
 /* bottom sheet for word details (unused) */
 let sheetOpener=null;
