@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Builds the PWA from kaynak/kelime-duragi-yds.html. Run: python3 build.py"""
-import hashlib, json, pathlib
+import hashlib, json, pathlib, re
 here = pathlib.Path(__file__).parent
 src = (here / 'kaynak' / 'kelime-duragi-yds.html').read_text(encoding='utf8')
 assert src.startswith('<meta charset="utf-8">\n')
 body = src[len('<meta charset="utf-8">\n'):]
+body = re.sub(r'<meta name="claude:search"[^>]*>\n', '', body)  # only for the side panel
 head = '''<!doctype html>
 <html lang="tr">
 <head>

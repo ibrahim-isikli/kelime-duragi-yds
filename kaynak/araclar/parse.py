@@ -1,4 +1,4 @@
-import glob,json,re,pypdf,runs,collections
+import glob,json,re,pypdf,runs,collections,sys   # parse.py <PDF klasörü>
 FILES={'004':'verb','005':'pv','006':'conj','007':'noun','008':'prep','009':'phr','010':'adj','011':'adv'}
 SUB={'Diğer Yapıları':'der','Eş Anlamlılar':'syn','Zıt Anlamlılar':'ant'}
 def parse(path):
@@ -67,7 +67,7 @@ def parse(path):
             for z in lst:z[1]=re.sub(r'\s+',' ',z[1]).strip();z[2]=re.sub(r'\s*\d+$','',z[2]).strip()
     return entries,issues
 out={}
-for f in sorted(glob.glob('/root/.claude/uploads/ff6127c4-78c4-5a60-896e-74611f7582b5/*YDS*.pdf')):
+for f in sorted(glob.glob(sys.argv[1]+'/*YDS*.pdf')):
     code=f.split('/')[-1].split('-',1)[1][:3];cat=FILES[code];es,iss=parse(f)
     nums=[e['n'] for e in es];gaps=[n for n in range(1,max(nums)+1) if n not in set(nums)];dup=[n for n,c in collections.Counter(nums).items() if c>1]
     bad=[e for e in es if '�' in json.dumps(e,ensure_ascii=False) or not e['w'] or not e['m']]
