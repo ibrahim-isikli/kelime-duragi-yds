@@ -620,30 +620,98 @@ span.chip{cursor:default;min-height:36px;font-weight:400}
 .wl span{text-align:right;color:var(--muted);font-size:15px}
 
 /* Grammar */
-.topics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.topic{background:var(--surface);border:3px solid var(--edge);border-radius:var(--r);padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:96px;box-shadow:var(--sh-clay);transition:box-shadow var(--t-press) ease-out,transform var(--t-press) ease-out}
-.topic:active{box-shadow:var(--sh-press);transform:translateY(2px)}
-.topic b{font-family:var(--f-display);font-size:20px;line-height:1.1}
-.topic span{font-size:13px;color:var(--muted)}
-.gback{align-self:flex-start}
-.tbl-wrap{overflow-x:auto;border:3px solid var(--edge);border-radius:var(--r-s);background:var(--surface)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-tr:last-child td{border-bottom:0}
-th{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700;background:var(--sunk)}
-td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);white-space:nowrap}
-.tense{display:flex;flex-direction:column;gap:10px}
-.tc{background:var(--surface);border:3px solid var(--edge);border-radius:var(--r-s);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
-.tc h3{grid-column:1/-1;font-size:20px;margin-bottom:2px}
-.tc .f{white-space:normal}
-.tc .tr{text-align:right;font-size:15px;font-weight:700}
-.tc .neg{opacity:1;color:var(--muted)}
-.ex{display:flex;flex-direction:column;gap:10px}
-.ex div{background:var(--surface);border:3px solid var(--edge);border-radius:var(--r-s);padding:12px 14px}
-.ex b{display:block;font-size:14px;margin-bottom:2px}
-.ex i{font-family:var(--f-word);font-size:18px}
-.rel-grp{display:flex;flex-direction:column;gap:8px}
-.rel-grp h3{font-size:20px;display:flex;gap:8px;align-items:baseline}
+/* grammar: topic list. One card, one 44px line per topic; the hint on the right shows the forms themselves */
+.gp{background:var(--surface);border:3px solid var(--edge);border-radius:var(--r-l);padding:2px 14px;box-shadow:var(--sh-clay)}
+.g-list h3{font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--muted);line-height:1.2;padding:10px 0 5px}
+.g-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font-size:16px}
+.g-row b{font-weight:700;line-height:1.15}
+.g-row span{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted);text-align:right;line-height:1.2}
+.g-row svg{flex:none;width:14px;height:14px;color:var(--muted);transform:rotate(180deg)}
+.g-row:active{background:var(--sunk)}
+/* grammar: topic page */
+.g-topic{display:flex;flex-direction:column}
+.g-head{display:flex;align-items:center;gap:6px;margin:-8px 0 0 -4px}
+.g-head h2{font-size:24px;line-height:1.1;min-width:0}
+.gback{flex:none;width:44px;height:44px;padding:0;border:4px solid transparent;border-radius:50%;background:var(--accent-soft);background-clip:padding-box;color:var(--accent-ink);display:grid;place-items:center}
+.gback svg{width:18px;height:18px}
+/* section buttons stay under the header while the list scrolls */
+.g-segw{position:sticky;top:calc(44px + env(safe-area-inset-top,0px));z-index:3;margin:0 calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut-l));padding:12px var(--gut-r) 10px var(--gut-l);background:var(--bg)}
+:root[data-fs="s"] .g-segw{top:calc(49px + env(safe-area-inset-top,0px))}
+:root[data-fs="l"] .g-segw{top:calc(38px + env(safe-area-inset-top,0px))}
+@media (orientation:landscape) and (max-height:520px){:root .g-topic .g-segw{top:-6px}}
+.qseg.g-seg{display:flex;padding:3px;border-radius:14px}
+.qseg.g-seg button{flex:1 1 auto;min-width:min-content;min-height:44px;padding:0 6px;font-size:14px;line-height:1.1}
+.g-topic .search{margin-top:8px}
+.g-head+.g-body{margin-top:8px}
+.g-body{display:flex;flex-direction:column;gap:12px}
+.g-body h3{font-family:var(--f-body);font-size:15px;font-weight:700;line-height:1.25}
+.g-body code{font-family:var(--f-mono);font-size:13px;line-height:1.45;color:var(--accent-ink);overflow-wrap:break-word}
+.g-body small{font-size:13px;line-height:1.35;color:var(--muted)}
+.gp>.gh{color:var(--muted);font-size:13px;padding:14px 0 6px}
+.gp>.gh+dl{border-top:1px solid var(--line)}
+.g-body dl,.g-body dd{margin:0}
+/* word | meaning */
+.gd>div{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:2px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.gd>div:first-child{border-top:0}
+.gd dt{font-family:var(--f-word);font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:break-word}
+.gd dd{font-size:15px;line-height:1.35;min-width:0;overflow-wrap:break-word}
+.gd dt.n{font-family:var(--f-body);font-weight:400}
+.gd dt code{font-weight:400}
+.gcol{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:12px;margin:0;padding:9px 0 7px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+/* one word, several uses */
+.gd.gu>div{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr)}
+.gu .pu{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.gu .pu+.pu{margin-top:5px}
+/* form + short tag, then its meaning or example underneath */
+.gs>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.gs>div:first-child{border-top:0}
+.gs dt{min-width:0}
+.gs dt b{font-size:14px}
+.gs dd{font-size:15px;line-height:1.35}
+.gs dd.t{font-size:13px;color:var(--muted);text-align:right;max-width:11em}
+.gs dd.w{grid-column:1/-1}
+.gs dd[lang="en"]{font-family:var(--f-word);font-size:16px;line-height:1.4}
+.gs dd.was{color:var(--muted);font-size:14px}
+/* tense: name, then positive and negative lines */
+.g-tense{padding:10px 0;border-top:1px solid var(--line)}
+.g-tense:first-child{border-top:0}
+.g-tense h3{font-family:var(--f-display);font-size:19px;margin-bottom:2px}
+.g-tense p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;margin:0;font-size:15px;line-height:1.5}
+.g-tense p span{font-weight:700;text-align:right}
+.g-tense .neg,.g-tense .neg code{color:var(--muted)}
+.g-tense .neg span{font-weight:400}
+.g-tense.g-if p{grid-template-columns:5.6em minmax(0,1fr)}
+.g-tense.g-if h3{display:flex;justify-content:space-between;align-items:baseline}
+.g-tense.g-if h3 small{font-family:var(--f-body);font-weight:400}
+.g-tense.g-if p.use{display:block;margin-bottom:2px}
+/* small tables whose columns fit a phone: they wrap, they never scroll sideways */
+.gtb{border-collapse:collapse;width:100%;font-size:15px}
+.gtb th,.gtb td{padding:9px 10px 9px 0;text-align:left;vertical-align:baseline;border-bottom:1px solid var(--line);line-height:1.35;overflow-wrap:break-word}
+.gtb th:last-child,.gtb td:last-child{padding-right:0}
+.gtb tr:last-child td{border-bottom:0}
+.gtb th{font-size:13px;font-weight:700;color:var(--muted)}
+.gtb td b{font-family:var(--f-word);font-weight:600}
+@media (max-width:300px){.gtb th,.gtb td{padding-right:6px;font-size:13px;overflow-wrap:anywhere}.qseg.g-seg button{padding:0 2px}}
+/* connector map: each relation opens in place */
+.ga{border-top:1px solid var(--line)}
+.ga:first-child{border-top:0}
+.ga-h{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font-size:16px}
+.ga-h .c{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ga-h i{font-style:normal;font-size:14px;color:var(--muted);transition:transform .34s cubic-bezier(.2,.7,.2,1)}
+.ga.open .ga-h i{transform:rotate(180deg)}
+/* while a group is open its name stays under the header: you always see where you are and can close it from there */
+.ga.open>h3,.ga.mv>h3{position:sticky;top:calc(52px + env(safe-area-inset-top,0px));z-index:1;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+:root[data-fs="s"] .ga>h3{top:calc(57.5px + env(safe-area-inset-top,0px))}
+:root[data-fs="l"] .ga>h3{top:calc(45px + env(safe-area-inset-top,0px))}
+@media (orientation:landscape) and (max-height:520px){:root .g-topic .ga>h3{top:0}}
+.ga-x{display:grid;grid-template-rows:0fr}
+.ga.open .ga-x{grid-template-rows:1fr}
+.ga-in{min-height:0;overflow:hidden;opacity:0;transition:opacity .34s ease-out}
+.ga.open .ga-in{opacity:1}
+.ga-in h4{margin:0;padding:8px 0 4px;font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--accent-ink)}
+.ga-in h4 small{font-weight:400}
+.ga-in>:last-child{padding-bottom:8px}
+@media (prefers-reduced-motion: reduce){.ga-in,.ga-h i{transition:none}}
 .note{font-size:14px;color:var(--muted);margin:0}
 
 /* Dictionary */
@@ -685,13 +753,13 @@ td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);whit
 .foot{font-size:13px;color:var(--muted);text-align:center;margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* word font: Lexend, upright */
-.opt-mine i,.wl-mine i,.fb i,.sb-en b,.det-en b,.ex i{font-style:normal}
+.opt-mine i,.wl-mine i,.fb i,.sb-en b,.det-en b{font-style:normal}
 .sb-en b{font-weight:600}
 .face .word{font-size:clamp(34px,10vw,48px);letter-spacing:-.01em}
 .face .mean{font-family:var(--f-word);font-weight:600;font-size:clamp(34px,10vw,48px);line-height:1.15;letter-spacing:-.01em}
 .face.back .face-mid .hint{font-family:var(--f-word);font-size:19px;font-weight:500;margin-bottom:4px}
 .stem .w{font-size:clamp(28px,8vw,38px);letter-spacing:-.01em}
-.sb-en,.exen,.ex i{font-size:18px;line-height:1.45}
+.sb-en,.exen{font-size:18px;line-height:1.45}
 .qask{padding:4px 2px 4px;text-align:center}
 .qask h2{font-family:var(--f-display);font-size:24px;margin:4px 0 6px}
 .qask p{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.45}
@@ -722,9 +790,6 @@ td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);whit
 .qpause-btns{display:flex;gap:8px;align-items:center}
 .qpause-btns .btn{flex:1;min-height:46px}
 .qpause-btns .pill{min-height:46px;padding:0 16px;background:var(--surface);border:1px solid var(--line)}
-.lchip{cursor:pointer;font-weight:500}
-.lchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.lchip[aria-pressed="true"] .n{color:var(--on-accent);opacity:1}
 .ltoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:15;width:min(528px,calc(100% - 32px));transform:translate(-50%,10px);opacity:0;padding:12px 16px;border-radius:16px;background:var(--hero);color:var(--on-hero);box-shadow:0 12px 30px -10px rgba(0,0,0,.4);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;transition:opacity .2s ease-out,transform .25s cubic-bezier(.2,.7,.2,1)}
 .ltoast.show{opacity:1;transform:translate(-50%,0)}
 .ltoast b{font-family:var(--f-word);font-weight:600;font-size:18px}
@@ -732,7 +797,6 @@ td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);whit
 .ltoast span{font-size:15px}
 .ltoast em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.7}
 @keyframes lmIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.tbl-wrap{background:linear-gradient(to right,var(--surface) 30%,transparent) left/40px 100% no-repeat local,linear-gradient(to left,var(--surface) 30%,transparent) right/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.14),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.14),transparent) right/12px 100% no-repeat scroll;background-color:var(--surface)}
 @media (prefers-reduced-motion: reduce){.ltoast{transition:none}}
 .face .word,.face .mean{overflow-wrap:normal!important;word-break:normal;hyphens:manual}
 .face-bot{display:flex;justify-content:center;min-height:28px}
@@ -778,11 +842,6 @@ td code,.f{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);whit
   .face{padding:14px}
 }
 /* QA-014: very narrow screens and large text */
-.topics{grid-template-columns:repeat(2,minmax(0,1fr))}
-.topic{min-width:0}.topic b,.topic span{overflow-wrap:anywhere}
-@media (max-width:300px){.topics{grid-template-columns:minmax(0,1fr)}}
-:root[data-fs="l"] .topics{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
-.lchip{white-space:normal;max-width:100%;text-align:left}
 .de-h{grid-template-columns:minmax(0,1fr) auto}
 .de-h b{overflow-wrap:anywhere;min-width:0}
 .wl div>span{min-width:0;overflow-wrap:anywhere}
@@ -810,7 +869,6 @@ button.streak{padding:0 10px}
 .t-goal{min-height:44px}
 .sheet-x{width:44px!important;height:44px!important}
 .pill{min-height:44px}
-.tbl-wrap:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .about{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
 .bk-st{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--muted)}
 .bk-st.bad{color:var(--bad);font-weight:700}
@@ -1035,7 +1093,7 @@ window.addEventListener('hashchange',()=>{const prev=route;SCROLL[scrollKey(prev
 
 function renderTabs(){
   const tb=$('#tabs');if(!tb.querySelector('.tab'))tb.innerHTML='<span class="tab-ind" aria-hidden="true"></span>'+TABS.map(([k,l,i])=>`<a class="tab" href="#${k}" data-r="${k}">${ICON[i]}<span>${l}</span></a>`).join('');
-  const ga=tb.querySelector('.tab[data-r="gramer"]');if(ga)ga.setAttribute('href','#gramer'+(GT?'/'+GT:''));
+  const ga=tb.querySelector('.tab[data-r="gramer"]');if(ga)ga.setAttribute('href','#gramer'+(GT&&route!=='gramer'?'/'+GT:'')) /* tapped again inside a topic: back to the list */;
   tb.querySelectorAll('.tab').forEach(a=>{if(a.dataset.r===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   tb.style.setProperty('--ti',Math.max(0,TABS.findIndex(t=>t[0]===route)));
   const s=streak();$('#streak').innerHTML=ICON.flame+'<span>'+s+'</span><span class="sr"> gün seri</span>';$('#streak').title=s+' gün seri';
@@ -1365,42 +1423,79 @@ const NCM=[['Soru kelimeleri',[['who','kim, kimi, kime, kimin…','ana fiil / ö
 ['-ever grubu',[['whatever','her ne','ana fiil / özne'],['whoever','her kim','ana fiil'],['whomever','her kime, her kimi','özne'],['wherever','her nerede, her nereye','özne'],['whenever','her ne zaman …se','özne'],['whichever','her hangi','yalın isim / özne']]],
 ['that grubu',[['verb / noun / adj + that','…dığını, …acağını, …mesi','cümle'],['the fact that','…dığı gerçeği, …mesi','cümle']]],
 ['whether / if',[['whether','…ıp …madığı, …ıp …mayacağı','özne'],['if','…ıp …madığı, …ıp …mayacağı','özne']]]];
+/* [id, name, hint in the list] */
 const TOPICS=[
- ['prep','Edatlar','Prepositions, '+PREPS.length+' kullanım'],['tense','Zamanlar','12 tense, olumlu ve olumsuz'],['modal','Modallar','Simple ve perfect modals'],['passive','Edilgen yapı','Passive tense ve modallar'],
- ['verbal','Gerund & Infinitive','Ving ve to V1 kullanımları'],['reduce','Kısaltmalar','Relative ve noun clause'],['cond','Koşul cümleleri','Type 0–3 ve devrik yapı'],['rel','Relative Clause','Marker tablosu'],
- ['noun','Noun Clause','Marker grupları'],['links','Bağlayıcı haritası','İlişkiye göre gruplu'],['corr','İkili bağlaçlar','not only… but also…'],['other','Diğer gramer','Miktar, zamir, zarf ifadeleri']];
+ ['tense','Zamanlar','V1 · V2 · V3'],['modal','Modallar','must, may, can'],['passive','Edilgen yapı','be + V3'],['verbal','Gerund & Infinitive','Ving · to V1'],
+ ['cond','Koşul cümleleri','if'],['rel','Relative Clause','who, which'],['noun','Noun Clause','that, whether'],['reduce','Kısaltmalar','Ving · V3'],
+ ['prep','Edatlar','in, on, at'],['links','Bağlayıcı haritası','so, despite'],['corr','İkili bağlaçlar','both… and…'],['other','Diğer gramer','many, just']];
+const TOPIC_GROUPS=[['Fiil',['tense','modal','passive','verbal']],['Cümle',['cond','rel','noun','reduce']],['Bağlaç ve kelime',['prep','links','corr','other']]];
 let GT=(typeof S!=='undefined'&&S.gt)||null,prepQ=(typeof S!=='undefined'&&S.prepq)||'';
-const tbl=(head,rows,label)=>`<div class="tbl-wrap" tabindex="0" role="region" aria-label="${esc(label||head.join(', '))} tablosu"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
-function grammarBody(t){
-  if(t==='prep'){const r=PREPS.filter(p=>!prepQ||norm(p.join(' ')).includes(norm(prepQ)));
-    return `<div class="search"><label for="prepq">Edat ara</label>${ICON.search}<input id="prepq" type="search" placeholder="Edat ara: by, within, …" value="${esc(prepQ)}" autocomplete="off"></div><div id="prepres">${prepTable(r)}</div>`}
-  if(t==='tense')return TENSES.map(([g,rows])=>`<span class="eyebrow">${g} Tenses</span><div class="tense">${rows.map(r=>`<div class="tc"><h3>${r[0]}</h3><span class="f">${r[1]}</span><span class="tr">${r[2]}</span><span class="f neg">${r[3]}</span><span class="tr neg">${r[4]}</span></div>`).join('')}</div>`).join('');
-  if(t==='modal')return `<span class="eyebrow">Simple modals</span>`+tbl(['Modal','Türkçe','Zaman','Anlam'],MODALS.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`))+`<span class="eyebrow">Perfect modals (geçmiş)</span>`+tbl(['Modal','Türkçe','Anlam'],PMODALS.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`));
-  if(t==='passive')return `<span class="eyebrow">Passive tenses</span>`+tbl(['Tense','Yapı'],PASSIVE.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td></tr>`))+`<span class="eyebrow">Passive modals</span>`+tbl(['Active','Passive'],PMOD.map(r=>`<tr><td><code>${r[0]}</code></td><td><code>${r[1]}</code></td></tr>`));
-  if(t==='verbal')return `<span class="eyebrow">Gerund kullanımları</span><div class="ex">${GER.map(g=>`<div><b>${g[0]}</b><i lang="en">${g[1]}</i></div>`).join('')}</div>`+tbl(['Zaman farkı','Active','Passive'],['<tr><td>yok</td><td><code>Ving</code></td><td><code>being V3</code></td></tr>','<tr><td>var</td><td><code>having V3</code></td><td><code>having been V3</code></td></tr>'],'Gerund zaman farkı')+
-    `<span class="eyebrow">Infinitive kullanımları</span><div class="ex">${INF.map(g=>`<div><b>${g[0]}</b><i lang="en">${g[1]}</i></div>`).join('')}</div>`+tbl(['Zaman farkı','Active','Passive'],['<tr><td>yok</td><td><code>to do</code></td><td><code>to be done</code></td></tr>','<tr><td>var</td><td><code>to have V3</code></td><td><code>to have been V3</code></td></tr>'],'Infinitive zaman farkı');
-  if(t==='reduce')return `<span class="eyebrow">Relative clause kısaltmaları</span><div class="ex">
-    <div><b>noun + Ving · who / which / that + active fiil</b><i>Carbon dioxide is a compound which consists of one carbon atom…</i><br><i>→ a compound consisting of one carbon atom…</i></div>
-    <div><b>noun + V3 · who / which / that + passive fiil</b><i>The weapon which was found near the body was a pistol which was made in Europe.</i><br><i>→ The weapon found near the body was a pistol made in Europe.</i></div>
-    <div><b>noun + to V1 · the first / the only / the last / superlative</b><i>The first European country that produced bank notes was Sweden.</i><br><i>→ The first European country to produce bank notes was Sweden.</i></div></div>
-    <span class="eyebrow">Noun clause kısaltmaları (soru kelimesi + to V1)</span>`+tbl(['Yapı','Örnek'],[['who','She knows who to ask.'],['whom','The committee discussed whom to appoint.'],['what','I don’t know what to say.'],['where','He showed us where to park.'],['when','They decided when to leave.'],['why','He explained why to change the plan.'],['whether','They discussed whether to invest.'],['how','He learned how to drive.']].map(r=>`<tr><td><code>${r[0]} + to V1</code></td><td>${r[1]}</td></tr>`));
-  if(t==='cond')return tbl(['Tip','Zaman','Kullanım','If clause','Main clause'],COND.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td><code>${r[3]}</code></td><td><code>${r[4]}</code></td></tr>`))+
-    `<span class="eyebrow">Devrik (if’siz) yapılar</span><div class="ex"><div><b>Type 0 – 1 · Should + özne + V1</b><i>If it rains → Should it rain, the picnic will be cancelled.</i></div><div><b>Type 2 · Were + özne + to V1</b><i>If you won the lottery → Were you to win the lottery, what would you do?</i></div><div><b>Type 3 · Had + özne + V3</b><i>If I had known the truth → Had I known the truth, I would have told you.</i></div></div>`;
-  if(t==='rel')return tbl(['Marker','Neyi tanımlar','Sonrasında ne gelir?'],RELM.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`));
-  if(t==='noun')return NCM.map(([g,rows])=>`<span class="eyebrow">${g}</span>`+tbl(['Marker','Türkçe','Sonrasında'],rows.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`),g)).join('');
-  if(t==='links'){const it=ITEMS.filter(x=>LINK_CATS.includes(x.cat)&&x.g&&REL_GROUPS.includes(x.g));
-    return `<p class="note">Transition, bağlaç ve prepositional phrase’ler kurdukları ilişkiye göre gruplu. Bir ifadeye dokununca Türkçe anlamı ekranın altında görünür. Etiket türü gösterir: <span class="tag">transition</span> cümleler arası, <span class="tag">conjunction</span> + SVO, <span class="tag">prepositional phrase</span> + isim.</p>`+
-    REL_GROUPS.map(g=>{const l=it.filter(x=>x.g===g);if(!l.length)return'';return `<div class="rel-grp"><h3>${g[0].toLocaleUpperCase('tr')+g.slice(1)} <span class="mono muted" style="font-size:14px">${l.length}</span></h3><div class="chips">${l.map(x=>`<button class="chip lchip" data-act="lchip" data-id="${x.id}" aria-pressed="false"><span lang="en">${esc(x.w)}</span> <span class="n">${CATS[x.cat].tag}</span></button>`).join('')}</div></div>`}).join('')}
-  if(t==='corr'||t==='other')return tbl(['İfade','Türkçe'],byCat('g_'+t).map(x=>`<tr><td><code style="white-space:normal">${esc(x.w)}</code></td><td>${esc(x.m)}</td></tr>`));
-  return '';
+/* each topic is a list of [section button, html]; which section is open is remembered while the app is open */
+const GSEG={},GOPEN=new Set();
+const gCard=h=>`<section class="gp">${h}</section>`;
+const gWords=rows=>`<dl class="gd">${rows.map(([a,b])=>`<div><dt lang="en">${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const gForms=rows=>`<dl class="gs">${rows.map(([f,tag,...d])=>`<div><dt>${f}</dt>${tag?`<dd class="t">${tag}</dd>`:''}${d.join('')}</div>`).join('')}</dl>`;
+const gTable=(head,rows,label)=>`<table class="gtb" aria-label="${esc(label)}"><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const gc=x=>`<code lang="en">${x}</code>`,gw=x=>`<b lang="en">${x}</b>`,gt=(x,c)=>`<dd class="w${c?' '+c:''}">${x}</dd>`,ge=(x,c)=>`<dd class="w${c?' '+c:''}" lang="en">${x}</dd>`;
+const gBy=(rows,k)=>{const o=[];rows.forEach(r=>{const l=o[o.length-1];if(l&&l[0]===r[k])l[1].push(r);else o.push([r[k],[r]])});return o};
+const gDiff=(a,label)=>gCard(gTable(['Zaman farkı','Active','Passive'],[['yok',gc(a[0]),gc(a[1])],['var',gc(a[2]),gc(a[3])]],label));
+/* quantity and pronoun rows of "Diğer gramer"; everything else in that list is an adverb or a fixed phrase */
+const OTHER_Q=['many','a diversity of','least'],OTHER_P=['one (pronoun)','every other','the same','somebody / someone','everybody / everyone'];
+function otherPart(l){const at=w=>l.findIndex(x=>x.w===w),q0=at(OTHER_Q[0]),q1=at(OTHER_Q[1]),p0=at(OTHER_P[0]),p1=at(OTHER_P[1]);
+  return l.map((x,i)=>(i>=q0&&i<=q1)||OTHER_Q.includes(x.w)?0:(i>=p0&&i<=p1)||OTHER_P.includes(x.w)?1:2)}
+function gSections(t){
+  if(t==='prep')return [['Tümü',''],['Place','place'],['Time','time'],['Direction','direction']].map(([l,k])=>[l,()=>`<div id="prepres">${prepList(k)}</div>`]);
+  if(t==='tense')return TENSES.map(([g,rows])=>[g,()=>gCard(rows.map(r=>`<div class="g-tense"><h3 lang="en">${r[0]}</h3><p>${gc(r[1])}<span>${r[2]}</span></p><p class="neg">${gc(r[3])}<span>${r[4]}</span></p></div>`).join(''))]);
+  if(t==='modal')return [['Simple',()=>gCard(gBy(MODALS,3).map(([g,rows])=>`<h3 class="gh">${g[0].toLocaleUpperCase('tr')+g.slice(1)}</h3>`+gForms(rows.map(r=>[gc(r[0]),`<span lang="en">${r[2]}</span>`,gt(r[1])]))).join(''))],
+    ['Perfect (geçmiş)',()=>gCard(gForms(PMODALS.map(r=>[gc(r[0]),r[2],gt(r[1])])))]];
+  if(t==='passive')return [['Tense',()=>gCard(`<dl class="gd">${PASSIVE.map(r=>`<div><dt class="n">${r[0]}</dt><dd>${/V3/.test(r[1])?gc(r[1]):r[1]}</dd></div>`).join('')}</dl>`)],
+    ['Modal',()=>gCard(`<p class="gcol" lang="en"><span>Active</span><span>Passive</span></p>`+gWords(PMOD.map(r=>[gc(r[0]),gc(r[1])])))]];
+  if(t==='verbal'){const l=x=>gCard(gForms(x.map(g=>[`<b>${g[0]}</b>`,'',ge(g[1])])));
+    return [['Gerund',()=>l(GER)+gDiff(['Ving','being V3','having V3','having been V3'],'Gerund zaman farkı')],['Infinitive',()=>l(INF)+gDiff(['to do','to be done','to have V3','to have been V3'],'Infinitive zaman farkı')]]}
+  if(t==='reduce')return [['Relative clause',()=>gCard(gForms([
+      ['noun + Ving','who / which / that + active fiil','Carbon dioxide is a compound which consists of one carbon atom…','a compound consisting of one carbon atom…'],
+      ['noun + V3','who / which / that + passive fiil','The weapon which was found near the body was a pistol which was made in Europe.','The weapon found near the body was a pistol made in Europe.'],
+      ['noun + to V1','the first / the only / the last / superlative','The first European country that produced bank notes was Sweden.','The first European country to produce bank notes was Sweden.']].map(r=>[gc(r[0]),'',gt(`<small>${r[1]}</small>`),ge(r[2],'was'),ge('→ '+r[3])])))],
+    ['Noun clause',()=>gCard(gForms([['who','She knows who to ask.'],['whom','The committee discussed whom to appoint.'],['what','I don’t know what to say.'],['where','He showed us where to park.'],['when','They decided when to leave.'],['why','He explained why to change the plan.'],['whether','They discussed whether to invest.'],['how','He learned how to drive.']].map(r=>[gc(r[0]+' + to V1'),'',ge(r[1])])))]];
+  if(t==='cond')return [['Type 0–3',()=>gCard(COND.map(r=>`<div class="g-tense g-if"><h3><span lang="en">${r[0]}</span><small lang="en">${r[1]}</small></h3><p class="use">${r[2]}</p><p><small lang="en">If clause</small>${gc(r[3])}</p><p><small lang="en">Main clause</small>${gc(r[4])}</p></div>`).join(''))],
+    ['Devrik (if’siz)',()=>gCard(gForms([['Type 0 – 1','Should + özne + V1','If it rains','Should it rain, the picnic will be cancelled.'],['Type 2','Were + özne + to V1','If you won the lottery','Were you to win the lottery, what would you do?'],['Type 3','Had + özne + V3','If I had known the truth','Had I known the truth, I would have told you.']].map(r=>[gc(r[1]),r[0],ge(r[2],'was'),ge('→ '+r[3])])))]];
+  if(t==='rel')return [['',()=>gCard(gTable(['Marker','Neyi tanımlar','Sonrasında'],RELM.map(r=>[gw(r[0]),r[1],r[2]]),'Relative clause markerları'))]];
+  if(t==='noun'){const b=([g,rows])=>gTable(['Marker','Türkçe','Sonrasında'],rows.map(r=>[gw(r[0]),r[1],r[2]]),g);
+    return [[NCM[0][0],()=>gCard(b(NCM[0]))],['<span style="white-space:nowrap">-ever</span>',()=>gCard(b(NCM[1]))],['that / whether',()=>gCard(b(NCM[2]))+gCard(b(NCM[3]))]]}
+  if(t==='links'){const it=ITEMS.filter(x=>LINK_CATS.includes(x.cat)&&x.g&&REL_GROUPS.includes(x.g)),how=['cümleler arası','+ SVO','+ isim'];
+    return [['',()=>gCard(REL_GROUPS.map((g,n)=>{const l=it.filter(x=>x.g===g),op=GOPEN.has(g);if(!l.length)return'';
+      return `<div class="ga ${op?'open':''}"><h3><button class="ga-h" data-act="gacc" data-v="${g}" aria-expanded="${op}" aria-controls="ga${n}">${g[0].toLocaleUpperCase('tr')+g.slice(1)}<span class="c">${l.length}</span><i aria-hidden="true">▾</i></button></h3><div class="ga-x" id="ga${n}"><div class="ga-in" ${op?'':'inert'}>${LINK_CATS.map((c,k)=>{const m=l.filter(x=>x.cat===c);return m.length?`<h4><span lang="en">${CATS[c].tag}</span> <small>${how[k]}</small></h4>`+gWords(m.map(x=>[esc(x.w),esc(x.m)])):''}).join('')}</div></div></div>`}).join(''))]]}
+  const w=l=>gCard(gWords(l.map(x=>[esc(x.w),esc(x.m)])));
+  if(t==='corr')return [['',()=>w(byCat('g_corr'))]];
+  if(t==='other'){const l=byCat('g_other'),k=otherPart(l);return ['Miktar','Zamir','Zarf ve diğer'].map((n,i)=>[n,()=>w(l.filter((x,j)=>k[j]===i))])}
+  return [];
 }
-function prepTable(r){return r.length?tbl(['Edat','Türkçe','İlişki'],r.map(p=>`<tr><td><code>${esc(p[0])}</code>${p[1]?`<br><span class="muted" style="font-size:12px">${esc(p[1])}</span>`:''}</td><td>${esc(p[2])}</td><td>${esc(p[3])}</td></tr>`)):'<div class="empty">Eşleşen edat yok.</div>'}
+/* open or close one group of the connector map. Opening brings the group into view: its last line above the bottom menu, or,
+   if it is taller than the screen, its name right under the header. Closing puts its name back where it was tapped.
+   Height and scrolling run on one clock; a touch or the wheel takes over the scrolling at once */
+const GAT={};
+function gToggle(o,v){const op=!o.classList.contains('open'),x=o.querySelector('.ga-x'),n=x.firstElementChild,h=o.firstElementChild;
+  if(o._stop)o._stop();
+  const bar=document.querySelector('.top'),head=getComputedStyle(bar).position==='sticky'?Math.max(0,bar.getBoundingClientRect().bottom):0,nav=document.querySelector('.tabs').getBoundingClientRect().top;
+  const y0=window.scrollY,top=o.getBoundingClientRect().top,hh=h.getBoundingClientRect().height,full=n.scrollHeight*(hh/h.offsetHeight||1),now=x.getBoundingClientRect().height,r0=Math.min(1,now/(full||1)),r1=op?1:0;let to=y0;
+  if(op){GAT[v]=top;to=y0+Math.max(0,Math.min(top+hh+full+8-nav,top-head))}
+  else{const at=Math.max(head,Math.min(GAT[v]==null?head:GAT[v],nav-hh));if(GAT[v]!=null||top<head)to=y0+top-at;to=Math.max(0,Math.min(y0,to,document.documentElement.scrollHeight-now-innerHeight))}
+  GOPEN[op?'add':'delete'](v);o.classList.toggle('open',op);h.firstElementChild.setAttribute('aria-expanded',op);if(op)n.removeAttribute('inert');else n.setAttribute('inert','');
+  if(mvOff()){window.scrollTo(0,to);return}
+  const ms=op?520:600,evs=['touchstart','wheel','keydown'],free=()=>{follow=false};let id=0,t0=0,follow=Math.abs(to-y0)>1;
+  const stop=()=>{cancelAnimationFrame(id);evs.forEach(e=>removeEventListener(e,free));x.style.gridTemplateRows='';o.classList.remove('mv');o._stop=null};
+  o._stop=()=>{const r=x.style.gridTemplateRows;stop();x.style.gridTemplateRows=r};
+  o.classList.add('mv');x.style.gridTemplateRows=r0+'fr';evs.forEach(e=>addEventListener(e,free,{passive:true}));
+  const step=t=>{if(!o.isConnected){stop();return}t0=t0||t;const p=Math.min(1,(t-t0)/ms),k=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    x.style.gridTemplateRows=r0+(r1-r0)*k+'fr';if(follow)window.scrollTo(0,y0+(to-y0)*k);if(p<1)id=requestAnimationFrame(step);else stop()};id=requestAnimationFrame(step)}
+const gIdx=n=>Math.min(GSEG[GT]||0,n-1);
+function prepList(k){const r=PREPS.filter(p=>(!k||p[1].includes(k))&&(!prepQ||norm(p.join(' ')).includes(norm(prepQ))));
+  return `<p class="sr" role="status">${r.length} kullanım</p>`+(r.length?gCard(`<dl class="gd gu">${gBy(r,0).map(([w,u])=>`<div><dt lang="en">${esc(w).replace('withs','with&shy;s')}</dt><dd>${u.map(p=>{const n=[p[1]===k?'':p[1],p[3]].filter(Boolean).map(esc).join(' · ');return `<div class="pu"><span>${esc(p[2])}</span>${n?`<small>${n}</small>`:''}</div>`}).join('')}</dd></div>`).join('')}</dl>`):'<div class="gp empty">Eşleşen edat yok.</div>')}
 function viewGrammar(){
   if(GT&&!TOPICS.some(x=>x[0]===GT))GT=null;
-  if(GT){const t=TOPICS.find(x=>x[0]===GT);
-    return `<div class="stack"><button class="link gback" data-act="gback">${ICON.left}Konular</button><div><span class="eyebrow">${t[2]}</span><h2 style="font-size:24px;margin-top:2px">${t[1]}</h2></div>${grammarBody(GT)}</div>`}
-  return `<div class="stack"><h2 class="sr">Gramer notları</h2>
-    <div class="topics">${TOPICS.map(t=>`<button class="topic" data-act="gopen" data-v="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('')}</div></div>`;
+  if(GT){const t=TOPICS.find(x=>x[0]===GT),secs=gSections(GT),i=gIdx(secs.length);
+    return `<div class="g-topic"><div class="g-head"><button class="gback" data-act="gback" aria-label="Konulara dön">${ICON.left}</button><h2>${t[1]}</h2></div>${GT==='prep'?`<div class="search"><label for="prepq">Edat ara</label>${ICON.search}<input id="prepq" type="search" placeholder="Edat ara" value="${esc(prepQ)}" autocomplete="off" autocapitalize="off"></div>`:''}${secs.length>1?`<div class="g-segw"><div class="qseg g-seg" role="group" aria-label="${t[1]} bölümleri">${secs.map((x,n)=>`<button data-act="gseg" data-v="${n}" aria-pressed="${n===i}">${x[0]}</button>`).join('')}</div></div>`:''}<div class="g-body" id="gbody">${secs[i][1]()}</div></div>`}
+  return `<h2 class="sr">Gramer notları</h2><section class="gp g-list">${TOPIC_GROUPS.map(([g,ids])=>`<h3>${g}</h3>${ids.map(id=>{const t=TOPICS.find(x=>x[0]===id);return `<button class="g-row" data-act="gopen" data-v="${id}"><b>${t[1]}</b><span lang="en" aria-hidden="true">${t[2]}</span>${ICON.left}</button>`}).join('')}`).join('')}</section>`;
 }
 
 /* ---------- DICTIONARY ---------- */
@@ -1482,9 +1577,9 @@ document.addEventListener('click',e=>{
       if(DOPEN===id){set(prev,false);DOPEN=null}else{set(prev,false);DOPEN=id;const el=b.closest('.de');set(el,true);
         setTimeout(()=>{const r=el.getBoundingClientRect();const lim=innerHeight-96;if(r.bottom>lim)window.scrollBy({top:Math.min(r.bottom-lim,r.top-90),behavior:reducedMotion()?'auto':'smooth'})},360)}
       break}
-    case 'lchip':{const it=ITEMS.find(y=>y.id===b.dataset.id);const on=b.getAttribute('aria-pressed')==='true';
-      document.querySelectorAll('.lchip[aria-pressed="true"]').forEach(c=>c.setAttribute('aria-pressed','false'));
-      if(on)hideLToast();else{b.setAttribute('aria-pressed','true');showLToast(it)}break}
+    case 'gseg':{const o=gIdx(99),i=+v;if(i===o)break;GSEG[GT]=i;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+      const g=$('#gbody');g.innerHTML=gSections(GT)[i][1]();const y=g.getBoundingClientRect().top-b.closest('.g-segw').getBoundingClientRect().bottom;if(y<0)window.scrollBy(0,y);softIn(g,i>o?36:-36,0);break}
+    case 'gacc':gToggle(b.closest('.ga'),v);break;
     case 'cardok':cardAnswer(true);break;
     case 'cardno':cardAnswer(false);break;
     case 'qmode':Q.mode=v;if(v==='rel'&&!['links','trans','conj','phr','fav','wrong'].includes(Q.pool))Q.pool='links';if(v!=='rel'&&Q.pool==='links')Q.pool='all';render();break;
@@ -1607,7 +1702,7 @@ function bindSheet(){
   for(const el of [g,sh.querySelector('.sheet-head')]){el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;down(e)});el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
   sh.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...sh.querySelectorAll('button:not([hidden])')].filter(b=>b.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}});
 }
-function bindPrep(){const i=$('#prepq');if(!i)return;i.addEventListener('input',()=>{prepQ=i.value;S.prepq=prepQ;saveSoon();$('#prepres').innerHTML=prepTable(PREPS.filter(p=>!prepQ||norm(p.join(' ')).includes(norm(prepQ))))})}
+function bindPrep(){const i=$('#prepq');if(!i)return;i.addEventListener('input',()=>{prepQ=i.value;S.prepq=prepQ;saveSoon();$('#gbody').innerHTML=gSections('prep')[gIdx(4)][1]()})}
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if(CS.ex&&route==='kartlar'&&e.key==='Escape'){setDrawer(false);e.preventDefault();return}
@@ -1751,8 +1846,7 @@ enhanceSheet('setsheet',()=>setSettings(false));
 enhanceSheet('strsheet',()=>setStreak(false));
 enhanceSheet('qasksheet',()=>{setQAsk(false);pendingQuiz=null});
 let ltT=null;
-function showLToast(it){const t=document.getElementById('ltoast');t.classList.remove('msg');t.innerHTML=`<b lang="en">${esc(it.w)}</b><i aria-hidden="true">→</i><span>${esc(it.m)}</span><em>${esc(it.g||'')}</em>`;t.hidden=false;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(ltT);ltT=setTimeout(hideLToast,5000)}
-function hideLToast(){const t=document.getElementById('ltoast');if(!t)return;t.classList.remove('show');clearTimeout(ltT);setTimeout(()=>{if(!t.classList.contains('show')){t.hidden=true;t.classList.remove('msg')}},220);document.querySelectorAll('.lchip[aria-pressed="true"]').forEach(c=>c.setAttribute('aria-pressed','false'))}
+function hideLToast(){const t=document.getElementById('ltoast');if(!t)return;t.classList.remove('show');clearTimeout(ltT);setTimeout(()=>{if(!t.classList.contains('show')){t.hidden=true;t.classList.remove('msg')}},220)}
 window.addEventListener('hashchange',hideLToast);
 /* logo and name open the home page, always at its top */
 document.getElementById('brandhome').addEventListener('click',()=>{SCROLL.home=0;if(route==='home')window.scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'})});
